@@ -21,3 +21,6 @@
 
 /*.webm
   Cache-Control: public, max-age=2592000
+
+/novo/*
+  Cache-Control: public, max-age=2592000

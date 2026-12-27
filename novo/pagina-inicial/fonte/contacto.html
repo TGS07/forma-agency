@@ -1,0 +1,31 @@
+<section id="conversa">
+  <div class="noite" aria-hidden="true"><img src="img/villa-noite.webp" width="2000" height="1333" alt="" fetchpriority="high"></div>
+  <div class="lado">
+    <h1>Vamos falar <br class="so">sobre <em>o seu negócio</em><i class="ponto"></i></h1>
+    <p class="sub">15 minutos, gratuitos e sem compromisso.</p>
+    <form id="marcar" novalidate>
+      <p class="conta" aria-live="polite"></p>
+      <fieldset><legend>Como se chama?</legend>
+        <div class="dois"><label><span>Nome</span><input name="nome" autocomplete="name" required maxlength="80"></label>
+        <label><span>Empresa (opcional)</span><input name="empresa" autocomplete="organization" maxlength="80"></label></div>
+      </fieldset>
+      <fieldset><legend>O que procura?</legend>
+        <div class="fichas"><label><input type="radio" name="interesse" value="crm" required><span>CRM à medida</span></label><label><input type="radio" name="interesse" value="automacoes"><span>Automações</span></label><label><input type="radio" name="interesse" value="website"><span>Website</span></label><label><input type="radio" name="interesse" value="assistente-ia"><span>Assistente de IA</span></label><label><input type="radio" name="interesse" value="outro"><span>Ainda não sei</span></label></div>
+      </fieldset>
+      <fieldset><legend>Quando lhe dá jeito?</legend>
+        <div class="fichas"><label><input type="radio" name="hora" value="Manhã" required><span>Manhã</span></label><label><input type="radio" name="hora" value="Tarde"><span>Tarde</span></label><label><input type="radio" name="hora" value="Fim do dia"><span>Fim do dia</span></label><label><input type="radio" name="hora" value="Tanto faz"><span>Tanto faz</span></label></div>
+      </fieldset>
+      <fieldset><legend>Para onde respondemos?</legend>
+        <div class="dois"><label><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
+        <label><span>Telefone (opcional)</span><input type="tel" name="telefone" autocomplete="tel" inputmode="tel" maxlength="30"></label></div>
+        <label><span>Quer contar mais alguma coisa? (opcional)</span><textarea name="mensagem" rows="2" maxlength="2000"></textarea></label>
+      </fieldset>
+      <p class="erro" role="alert"></p>
+      <p class="aviso-dados">Usamos os seus dados só para lhe responder. <a href="privacidade.html">Política de privacidade</a></p>
+      <div class="anda"><button type="submit" class="bt" data-ultimo="Enviar pedido" data-envia="A enviar…">Continuar</button><button type="button" class="volta">Voltar</button></div>
+      <noscript><p>Para marcar, escreva-nos pelo WhatsApp: 968 238 330.</p></noscript>
+    </form>
+    <div id="recebido" tabindex="-1" hidden><h2>Até já, <em></em><i class="ponto"></i></h2><p>Recebemos o seu pedido. Respondemos em menos de 24 horas úteis para combinar a hora.</p><a class="bt" href="index.html">Voltar ao site</a></div>
+    <p class="direto"><span>Prefere falar já?</span> <a href="https://wa.me/351968238330">WhatsApp</a> <a href="tel:+351968238330">968 238 330</a></p>
+  </div>
+</section>

@@ -1,148 +1,103 @@
-<!doctype html>
-<html lang="pt">
+<!DOCTYPE html>
+<html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<script>try{sessionStorage.setItem("forma-intro","1")}catch{}</script>
-
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}function loadGA(){if(!document.getElementById("ga-script")){var s=document.createElement("script");s.id="ga-script",s.async=!0,s.src="https://www.googletagmanager.com/gtag/js?id=G-WZ9JW5F533",document.head.appendChild(s),gtag("js",new Date),gtag("config","G-WZ9JW5F533")}}localStorage.getItem("cookie-consent")==="accepted"&&loadGA();</script>
-<title>Contacto — FORMA.</title>
-<link rel="preload" as="font" type="font/woff2" href="fonts/geist-latin.woff2" crossorigin>
-<style>@font-face{font-family:Geist;font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/geist-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Geist;font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/geist-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-<style>:root{--bg:#F4F1EB;--bg-2:#ECE7DD;--paper:#FFFFFF;--ink:#0E0E0C;--ink-2:rgba(14,14,12,.68);--muted:rgba(14,14,12,.6);--line:rgba(14,14,12,.12);--accent:#8C5A3A;--sans:"Geist",system-ui,-apple-system,sans-serif}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-weight:400;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}a{color:inherit;text-decoration:none}nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 48px;display:flex;align-items:center;justify-content:space-between;background:#f4f1ebe6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}nav .logo{font-weight:600;letter-spacing:-.01em;font-size:18px}nav .logo b{color:var(--accent)}nav .back{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink-2);transition:color .2s}nav .back:hover{color:var(--ink)}nav .back .arr{font-size:16px;line-height:1}@media (max-width:780px){nav{padding:14px 20px}}.page{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}@media (max-width:900px){.page{grid-template-columns:1fr}}.panel-left{background:#0e0e0c;color:#f4f1eb;padding:140px 64px 80px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;min-height:100vh}.panel-left:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(140,90,58,.22),transparent 55%);pointer-events:none}.panel-left .content{position:relative;z-index:1}.panel-left .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#f4f1eb99;margin-bottom:24px}.panel-left h1{font-size:clamp(40px,5vw,72px);font-weight:300;letter-spacing:-.035em;line-height:.95;max-width:13ch;margin-bottom:28px}.panel-left h1 em{font-style:italic;color:var(--accent)}.panel-left p{font-size:16px;color:#f4f1eba6;line-height:1.6;max-width:38ch}.panel-left .bottom{position:relative;z-index:1}.promises{display:flex;flex-direction:column;gap:0;border-top:1px solid rgba(244,241,235,.1);margin-top:64px}.promise-item{display:flex;align-items:flex-start;gap:16px;padding:20px 0;border-bottom:1px solid rgba(244,241,235,.08);font-size:14px;color:#f4f1eb99;line-height:1.4}.promise-item .ico{width:20px;height:20px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0;margin-top:1px}.promise-item strong{color:#f4f1eb;font-weight:500}@media (max-width:900px){.panel-left{min-height:auto;padding:120px 28px 64px}.promises{margin-top:40px}}.panel-right{padding:140px 72px 80px;display:flex;flex-direction:column;justify-content:center}@media (max-width:1100px){.panel-right{padding:120px 40px 80px}}@media (max-width:780px){.panel-right{padding:40px 24px 64px}}.form-head{margin-bottom:48px}.form-head .step{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:#0e0e0c9e;margin-bottom:12px}.form-head h2{font-size:clamp(28px,3vw,42px);font-weight:400;letter-spacing:-.025em;line-height:1.05}form{display:flex;flex-direction:column;gap:20px}.field{display:flex;flex-direction:column;gap:8px}.field label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}.field input,.field select,.field textarea{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;font-weight:400;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8c5a3a1a}.field textarea{resize:vertical;min-height:120px;line-height:1.5}.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238C5A3A' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px;cursor:pointer}.field input::placeholder,.field textarea::placeholder{color:var(--muted)}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:560px){.field-row{grid-template-columns:1fr}}.submit-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:16px 32px;border-radius:999px;background:var(--ink);color:var(--bg);font-family:var(--sans);font-size:15px;font-weight:500;border:none;cursor:pointer;transition:transform .2s ease,background .2s ease;margin-top:8px;align-self:flex-start}.submit-btn:hover{transform:translateY(-2px);background:#2a2a28}.submit-btn .arr{width:8px;height:8px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg)}.success-msg{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px 36px;text-align:center;flex-direction:column;align-items:center;gap:16px}.success-msg.show{display:flex}.success-icon{width:56px;height:56px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;margin-bottom:8px}.success-msg h3{font-size:22px;font-weight:400;letter-spacing:-.015em}.success-msg p{font-size:15px;color:var(--ink-2);max-width:36ch;line-height:1.55}.success-msg a{margin-top:8px;font-size:13px;color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:3px}</style>
-<link rel="canonical" href="https://formaagency.pt/contacto.html">
-<link rel="alternate" hreflang="pt" href="https://formaagency.pt/contacto.html">
-<link rel="alternate" hreflang="en" href="https://formaagency.pt/en/contact.html">
-<link rel="alternate" hreflang="x-default" href="https://formaagency.pt/contacto.html">
-<meta property="og:locale" content="pt_PT">
-<meta property="og:locale:alternate" content="en_GB">
-<meta property="og:url" content="https://formaagency.pt/contacto.html">
-<meta name="description" content="Fale com a FORMA sobre o seu website, CRM, automações ou assistente de IA. Respondemos em menos de 24 horas úteis.">
-<meta property="og:title" content="Contacto — FORMA.">
-<meta property="og:description" content="Fale com a FORMA sobre o seu website, CRM, automações ou assistente de IA. Respondemos em menos de 24 horas úteis.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E0E0C">
+<title>Contacto: Peça uma Conversa Gratuita | FORMA</title>
+<meta name="description" content="Fale com a FORMA sobre o seu CRM, website ou automação. Respondemos em menos de 24 horas úteis.">
+<link rel="canonical" href="https://formaagency.pt/contacto">
+<link rel="alternate" hreflang="pt" href="https://formaagency.pt/contacto">
+<link rel="alternate" hreflang="en" href="https://formaagency.pt/en/contact">
+<link rel="alternate" hreflang="x-default" href="https://formaagency.pt/contacto">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FORMA.">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:url" content="https://formaagency.pt/contacto">
+<meta property="og:title" content="Contacto: Peça uma Conversa Gratuita | FORMA">
+<meta property="og:description" content="Fale com a FORMA sobre o seu CRM, website ou automação. Respondemos em menos de 24 horas úteis.">
 <meta property="og:image" content="https://formaagency.pt/media/og-contacto.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://formaagency.pt/media/og-contacto.jpg">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#F4F1EB">
-<style>.lang-sw{display:inline-flex;align-items:center;gap:2px;font-family:var(--geist,"Geist",system-ui,sans-serif);font-size:12px;font-weight:500;letter-spacing:.08em;line-height:1;color:inherit}.lang-sw a{display:inline-flex;align-items:center;min-height:44px;padding:0 5px;color:inherit;text-decoration:none;opacity:.72;transition:opacity .2s ease}.lang-sw a:hover,.lang-sw a[aria-current]{opacity:1}.lang-sw a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}.lang-sw span{opacity:.45}.lang-sw--menu{color:#f4f1eb;font-size:13px;margin:0 0 18px -5px}@media (max-width:767px){.nav-right .lang-sw--nav{display:none}}</style>
-<script>(function(){var K="forma-lang",L="pt";try{var s=localStorage.getItem(K),r=document.referrer,same=r&&r.indexOf(location.origin)===0;if(s&&s!==L&&!same){location.replace("en/contact.html"+location.hash);return}}catch{}document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-set-lang]");if(a)try{localStorage.setItem(K,a.getAttribute("data-set-lang"))}catch{}})})();</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "FORMA", "item": "https://formaagency.pt/"}, {"@type": "ListItem", "position": 2, "name": "Contacto", "item": "https://formaagency.pt/contacto"}]}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="/novo/pagina-inicial/letras/titulos-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
+<script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("anima")</script>
+<link rel="stylesheet" href="/novo/1-macbook/crm/max.css?v=28">
+<link rel="stylesheet" href="/novo/1-macbook/macbook.css?v=28">
+<link rel="stylesheet" href="/novo/pagina-inicial/pagina.css?v=28">
+<link rel="stylesheet" href="/novo/pagina-inicial/seccoes.css?v=28">
+<link rel="stylesheet" href="/novo/pagina-inicial/paginas.css?v=28">
+<link rel="stylesheet" href="/novo/pagina-inicial/telas.css?v=28">
 </head>
 <body>
-
-<nav aria-label="Principal">
-  <a href="index.html" class="logo">FORMA<b>.</b></a>
-  <div class="nav-r"><div class="lang-sw lang-sw--nav" role="group" aria-label="Idioma"><a href="contacto.html" hreflang="pt" lang="pt" data-set-lang="pt" aria-current="true">PT</a><span aria-hidden="true">/</span><a href="en/contact.html" hreflang="en" lang="en" data-set-lang="en">EN</a></div><a href="index.html" class="back"><span class="arr">←</span> Voltar ao site</a></div>
-</nav>
-
-<main class="page">
-
-  
-  <div class="panel-left">
-    <div class="content">
-      <p class="eyebrow">Contacto</p>
-      <h1>Vamos dar <em>forma</em> ao seu negócio.</h1>
-      <p>Uma conversa rápida, sem compromisso. Partilhe o que precisa e respondemos em menos de 24 horas.</p>
-
-      <div class="promises">
-        <div class="promise-item">
-          <span class="ico">✓</span>
-          <span><strong>Resposta em 24h</strong> — todos os dias úteis, sem exceção.</span>
-        </div>
-        <div class="promise-item">
-          <span class="ico">✓</span>
-          <span><strong>Sem compromisso</strong> — a primeira conversa é gratuita e sem pressão.</span>
-        </div>
-        <div class="promise-item">
-          <span class="ico">✓</span>
-          <span><strong>Proposta à medida</strong> — analisamos o seu caso e apresentamos um plano concreto.</span>
-        </div>
-      </div>
-    </div>
+<header id="barra">
+  <a class="marca" href="/" aria-label="FORMA, início">FORMA<i></i></a>
+  <div class="direita">
+    <nav aria-label="Principal"><a href="/#crm">O CRM</a><a href="/#automacoes">Automações</a><a href="/#clientes">Clientes</a><a href="/solucoes">Outros setores</a></nav>
+    <a class="falar" href="/contacto">Marcar conversa</a>
+    <div class="idioma" role="group" aria-label="Idioma"><a href="/contacto" lang="pt" aria-current="true">PT</a><span aria-hidden="true">/</span><a href="/en/contact" hreflang="en" lang="en">EN</a></div>
+    <button type="button" id="abreMenu" aria-label="Abrir menu" aria-controls="menu" aria-expanded="false"><i></i><i></i><i></i></button>
   </div>
+</header>
+<div id="fundoMenu"></div>
+<aside id="menu" aria-label="Menu" inert>
+  <nav aria-label="Menu"><a href="/">Início</a><a href="/#crm">O CRM</a><a href="/#automacoes">Automações</a><a href="/#clientes">Clientes</a><a href="/#equipa">Equipa</a><a href="/solucoes">Outros setores</a><a href="/#perguntas">Perguntas</a><a href="/contacto">Contacto</a></nav>
+  <div class="pe">
+    <a class="marcar" href="/contacto">Marcar conversa gratuita <span aria-hidden="true">→</span></a>
+    <p><a href="https://wa.me/351968238330">WhatsApp</a><a href="tel:+351968238330">968 238 330</a><div class="idioma" role="group" aria-label="Idioma"><a href="/contacto" lang="pt" aria-current="true">PT</a><span aria-hidden="true">/</span><a href="/en/contact" hreflang="en" lang="en">EN</a></div></p>
+  </div>
+</aside>
 
-  
-  <div class="panel-right">
-    <div class="form-head">
-      <p class="step">Passo 1 de 1</p>
-      <h2>Fale-nos do seu negócio.</h2>
-    </div>
-
-    <form id="contactForm" novalidate>
-      <div class="field-row">
-        <div class="field">
-          <label for="nome">Nome *</label>
-          <input type="text" id="nome" name="nome" placeholder="O seu nome" required>
-        </div>
-        <div class="field">
-          <label for="empresa">Empresa</label>
-          <input type="text" id="empresa" name="empresa" placeholder="Nome da empresa">
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="email">Email *</label>
-          <input type="email" id="email" name="email" placeholder="email@empresa.pt" required>
-        </div>
-        <div class="field">
-          <label for="telefone">Telefone</label>
-          <input type="tel" id="telefone" name="telefone" placeholder="+351 9xx xxx xxx">
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="interesse">Serviço de interesse *</label>
-        <select id="interesse" name="interesse" required>
-          <option value="" disabled selected>Selecione o que precisa</option>
-          <option value="website">Website</option>
-          <option value="crm">CRM ou software à medida</option>
-          <option value="automacoes">Automações</option>
-          <option value="assistente-ia">Assistente de IA</option>
-          <option value="varios">Vários destes</option>
-          <option value="outro">Outro / Não tenho a certeza</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="mensagem">Mensagem</label>
-        <textarea id="mensagem" name="mensagem" placeholder="Conte-nos um pouco sobre a sua situação atual, o que quer melhorar e o que seria um sucesso para si."></textarea>
-      </div>
-
-      <button type="submit" class="submit-btn">
-        <span>Enviar mensagem</span>
-        <span class="arr"></span>
-      </button>
+<main>
+<section id="conversa">
+  <div class="noite" aria-hidden="true"><img src="/novo/pagina-inicial/img/villa-noite.webp" width="2000" height="1333" alt="" fetchpriority="high"></div>
+  <div class="lado">
+    <h1>Vamos falar <br class="so">sobre <em>o seu negócio</em><i class="ponto"></i></h1>
+    <p class="sub">15 minutos, gratuitos e sem compromisso.</p>
+    <form id="marcar" novalidate>
+      <p class="conta" aria-live="polite"></p>
+      <fieldset><legend>Como se chama?</legend>
+        <div class="dois"><label><span>Nome</span><input name="nome" autocomplete="name" required maxlength="80"></label>
+        <label><span>Empresa (opcional)</span><input name="empresa" autocomplete="organization" maxlength="80"></label></div>
+      </fieldset>
+      <fieldset><legend>O que procura?</legend>
+        <div class="fichas"><label><input type="radio" name="interesse" value="crm" required><span>CRM à medida</span></label><label><input type="radio" name="interesse" value="automacoes"><span>Automações</span></label><label><input type="radio" name="interesse" value="website"><span>Website</span></label><label><input type="radio" name="interesse" value="assistente-ia"><span>Assistente de IA</span></label><label><input type="radio" name="interesse" value="outro"><span>Ainda não sei</span></label></div>
+      </fieldset>
+      <fieldset><legend>Quando lhe dá jeito?</legend>
+        <div class="fichas"><label><input type="radio" name="hora" value="Manhã" required><span>Manhã</span></label><label><input type="radio" name="hora" value="Tarde"><span>Tarde</span></label><label><input type="radio" name="hora" value="Fim do dia"><span>Fim do dia</span></label><label><input type="radio" name="hora" value="Tanto faz"><span>Tanto faz</span></label></div>
+      </fieldset>
+      <fieldset><legend>Para onde respondemos?</legend>
+        <div class="dois"><label><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
+        <label><span>Telefone (opcional)</span><input type="tel" name="telefone" autocomplete="tel" inputmode="tel" maxlength="30"></label></div>
+        <label><span>Quer contar mais alguma coisa? (opcional)</span><textarea name="mensagem" rows="2" maxlength="2000"></textarea></label>
+      </fieldset>
+      <p class="erro" role="alert"></p>
+      <p class="aviso-dados">Usamos os seus dados só para lhe responder. <a href="/privacidade">Política de privacidade</a></p>
+      <div class="anda"><button type="submit" class="bt" data-ultimo="Enviar pedido" data-envia="A enviar…">Continuar</button><button type="button" class="volta">Voltar</button></div>
+      <noscript><p>Para marcar, escreva-nos pelo WhatsApp: 968 238 330.</p></noscript>
     </form>
-
-    <div class="success-msg" id="successMsg">
-      <div class="success-icon">✓</div>
-      <h3>Mensagem enviada!</h3>
-      <p>Recebemos o seu contacto e respondemos em menos de 24 horas úteis.</p>
-      <a href="index.html">← Voltar ao site</a>
-    </div>
+    <div id="recebido" tabindex="-1" hidden><h2>Até já, <em></em><i class="ponto"></i></h2><p>Recebemos o seu pedido. Respondemos em menos de 24 horas úteis para combinar a hora.</p><a class="bt" href="/">Voltar ao site</a></div>
+    <p class="direto"><span>Prefere falar já?</span> <a href="https://wa.me/351968238330">WhatsApp</a> <a href="tel:+351968238330">968 238 330</a></p>
   </div>
-
+</section>
 </main>
 
-<script>var SHEETS_URL="https://script.google.com/macros/s/AKfycbyok5rcXX1fAwlrfexJ6JcfqHqEXFmX_kkrmQ_7dawQ0uwc2-ItXQ0XXvWZQnir9cYQUg/exec";document.getElementById("contactForm").addEventListener("submit",function(e){e.preventDefault();var form=this,nome=document.getElementById("nome").value.trim(),email=document.getElementById("email").value.trim(),interesse=document.getElementById("interesse").value;if(!nome||!email||!interesse){var fields=[];nome||fields.push(document.getElementById("nome")),email||fields.push(document.getElementById("email")),interesse||fields.push(document.getElementById("interesse")),fields.forEach(function(f){f.style.borderColor="#c0392b",f.focus()}),fields.forEach(function(f){f.addEventListener("input",function(){f.style.borderColor=""},{once:!0})});return}var btn=form.querySelector(".submit-btn");btn.textContent="A enviar\u2026",btn.disabled=!0;var data={nome,email,empresa:document.getElementById("empresa").value.trim(),telefone:document.getElementById("telefone").value.trim(),interesse,mensagem:document.getElementById("mensagem").value.trim(),data:new Date().toLocaleString("pt-PT")};fetch(SHEETS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).then(function(){form.style.display="none",document.querySelector(".form-head").style.display="none",document.getElementById("successMsg").classList.add("show")}).catch(function(){form.style.display="none",document.querySelector(".form-head").style.display="none",document.getElementById("successMsg").classList.add("show")})});</script>
-
-<div id="cookieBanner" role="region" aria-label="Cookies" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:rgba(14,14,12,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:18px 24px;border-top:1px solid rgba(244,241,235,.1)">
-  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
-    <p style="color:rgba(244,241,235,.8);font-size:13px;line-height:1.5;margin:0;max-width:680px">Este site utiliza cookies para análise de tráfego (Google Analytics). Ao aceitar, consente a recolha de dados anónimos de navegação.</p>
-    <div style="display:flex;gap:10px;flex-shrink:0">
-      <button onclick="cookieReject()" style="padding:9px 18px;border-radius:999px;border:1px solid rgba(244,241,235,.25);background:transparent;color:rgba(244,241,235,.7);font-size:13px;font-weight:500;cursor:pointer;transition:border-color .2s">Rejeitar</button>
-      <button onclick="cookieAccept()" style="padding:9px 18px;border-radius:999px;border:0;background:#8C5A3A;color:#F4F1EB;font-size:13px;font-weight:500;cursor:pointer;transition:transform .2s">Aceitar</button>
-    </div>
-  </div>
+<div id="rodape" hidden></div>
+<div id="cookies" role="region" aria-label="Cookies" hidden>
+  <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path fill="#c08a63" d="M24 4a20 20 0 1 0 20 20 7 7 0 0 1-8-6 7 7 0 0 1-7-8 7 7 0 0 1-5-6z"/><g fill="#0e0e0c"><circle cx="17" cy="18" r="2.6"/><circle cx="15" cy="29" r="2.1"/><circle cx="25" cy="26" r="2.4"/><circle cx="27" cy="36" r="2.2"/><circle cx="35" cy="29" r="1.9"/></g></svg>
+  <p><b>Aceita uma bolacha?</b>Usamos cookies só para contar visitas, com o Google Analytics. <a href="/privacidade">Saber mais</a></p>
+  <div><button type="button" data-c="rejected">Rejeitar</button><button type="button" data-c="accepted">Aceitar</button></div>
 </div>
-<script>(function(){var b=document.getElementById("cookieBanner");localStorage.getItem("cookie-consent")||(b.style.display="block"),window.cookieAccept=function(){localStorage.setItem("cookie-consent","accepted"),b.style.display="none",loadGA()},window.cookieReject=function(){localStorage.setItem("cookie-consent","rejected"),b.style.display="none"}})();</script>
+
+
+<script src="/novo/pagina-inicial/contacto.js?v=28"></script>
+<script src="/novo/pagina-inicial/pagina.js?v=28"></script>
 </body>
 </html>

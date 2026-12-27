@@ -23,6 +23,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { montar, limpa } from './novo.mjs';
 
 // inline <style> and <script> are minified when esbuild is installed (npm i); without it the pages ship as written
 let esbuild = null;
@@ -32,11 +33,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_URL = 'https://formaagency.pt';   // [A CONFIRMAR] production domain, used by hreflang, canonical and og:url
 
 // template -> file name in each language
+// novo: true = the page comes from novo/pagina-inicial/ (scripts/novo.mjs), not from src/. The old templates stay in src/ for reference.
 const PAGES = [
-  { src: 'index',    pt: 'index.html',    en: 'index.html' },
+  { src: 'index',    pt: 'index.html',    en: 'index.html', novo: true },
   { src: 'crm',      pt: 'crm.html',      en: 'crm.html' },
-  { src: 'solucoes', pt: 'solucoes.html', en: 'solutions.html' },
-  { src: 'contacto', pt: 'contacto.html', en: 'contact.html' },
+  { src: 'solucoes', pt: 'solucoes.html', en: 'solutions.html', novo: true },
+  { src: 'contacto', pt: 'contacto.html', en: 'contact.html', novo: true },
+  { src: 'privacidade', pt: 'privacidade.html', en: 'privacy.html', novo: true },
   { src: 'ai-chat',  pt: 'ai-chat.html',  en: 'ai-chat.html' },
 ];
 const EN_NAME = Object.fromEntries(PAGES.map(p => [p.pt, p.en]));
@@ -70,7 +73,7 @@ function langSwitch(lang, page, where) {
 }
 
 function seo(lang, page, tpl) {
-  const abs = l => `${SITE_URL}/${url(l, page)}`.replace(/\/index\.html$/, '/');
+  const abs = l => limpa(`${SITE_URL}/${url(l, page)}`);
   const other = lang === 'pt' ? 'en' : 'pt';
   const alt = lang === 'pt' ? 'en/' + page.en : '../' + page.pt;
   const out = [
@@ -136,7 +139,8 @@ function render(lang, page) {
       .replace(/(href=)(["'])(index|crm|solucoes|contacto|ai-chat|imoflow)\.html(#[^"']*)?\2/g, (_, a, q, n, h) => `${a}${q}${EN_NAME[n + '.html']}${h || ''}${q}`)
       .replace(ASSET, '$1../$2');
   }
-  return html;
+  // clean internal links (/contacto, not contacto.html); the services list on the new home page has another id
+  return html.replace(/href="((?:\.\.\/)?(?:en\/)?(?:index|crm|solucoes|solutions|contacto|contact|ai-chat)\.html)(#[^"]*)?"/g, (_, h, a = '') => `href="${limpa(new URL(h, `${SITE_URL}/${lang === 'en' ? 'en/' : ''}`).pathname)}${a.replace('#services', '#servicos')}"`);
 }
 
 function minify(html) {
@@ -153,21 +157,26 @@ for (const lang of ['pt', 'en']) {
   for (const page of PAGES) {
     const file = join(ROOT, lang === 'pt' ? '' : 'en', lang === 'pt' ? page.pt : page.en);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, minify(render(lang, page)));
+    writeFileSync(file, page.novo ? montar(ROOT, lang, page) : minify(render(lang, page)));
     n++;
   }
 }
 
 // sitemap with both languages linked to each other
-const loc = (l, p) => `${SITE_URL}/${url(l, p)}`.replace(/\/index\.html$/, '/');
+const loc = (l, p) => limpa(`${SITE_URL}/${url(l, p)}`), hoje = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${PAGES.filter(p => p.src !== 'ai-chat').flatMap(p => ['pt', 'en'].map(l => `  <url>
     <loc>${loc(l, p)}</loc>
+    <lastmod>${hoje}</lastmod>
     <xhtml:link rel="alternate" hreflang="pt" href="${loc('pt', p)}"/>
     <xhtml:link rel="alternate" hreflang="en" href="${loc('en', p)}"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${loc('pt', p)}"/>
   </url>`)).join('\n')}
+  <url>
+    <loc>${SITE_URL}/consultores/</loc>
+    <lastmod>${hoje}</lastmod>
+  </url>
 </urlset>
 `;
 writeFileSync(join(ROOT, 'sitemap.xml'), sitemap);

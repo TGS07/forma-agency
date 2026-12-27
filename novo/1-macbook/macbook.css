@@ -1,0 +1,139 @@
+/* Proposta 1. A versão base é parada e completa (movimento reduzido, sem WebGL); .anima liga o palco 3D com scroll. */
+:root{--alt:700;--creme:#f4f1eb;--preto:#0e0e0c;--castanho:#8c5a3a;--areia:#e6dfd2;--claro:#fffaf2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--creme);color:var(--preto);font:400 18px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+::selection{background:var(--preto);color:var(--creme)}
+h1,h2,#topo p{margin:0}
+h1,h2{font-family:Raleway,system-ui,sans-serif;font-weight:400;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+a{color:inherit}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--preto);outline-offset:3px}
+.ponto{display:inline-block;width:.15em;height:.15em;margin-left:.05em;background:var(--castanho)}
+.bt{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:99px;background:var(--preto);color:var(--claro);text-decoration:none;font-weight:500;white-space:nowrap;transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s}
+.bt:active{transform:scale(.97)}
+@media(hover:hover){.bt:hover{background:#33261e}#nav nav a:hover{color:var(--castanho)}}
+
+/* menu */
+#nav{position:fixed;z-index:20;top:14px;left:50%;transform:translateX(-50%);width:min(1120px,calc(100vw - 24px));display:flex;align-items:center;gap:28px;padding:6px 6px 6px 24px;border-radius:99px;background:var(--creme);box-shadow:0 10px 30px -12px #00000080;font-size:15px}
+#nav a{text-decoration:none}
+.marca{font:500 17px Raleway,system-ui,sans-serif;letter-spacing:.14em;margin-right:auto;padding:10px 0}
+.marca i{display:inline-block;width:.26em;height:.26em;margin-left:.04em;background:var(--castanho)}
+#nav nav{display:flex;gap:28px}
+#nav nav a{padding:10px 0;transition:color .16s}
+#nav .bt{min-height:44px;padding:0 20px}
+#nav details{display:none;position:relative}
+#nav summary{list-style:none;display:grid;place-content:center;gap:6px;width:44px;height:44px;cursor:pointer;border-radius:50%}
+#nav summary::-webkit-details-marker{display:none}
+#nav summary span{width:18px;height:1.5px;background:var(--preto)}
+#nav details div{position:absolute;right:0;top:56px;width:220px;padding:10px;border-radius:20px;background:var(--creme);box-shadow:0 20px 40px -12px #00000090}
+#nav details div a{display:block;padding:12px 14px}
+
+/* sobre o fundo escuro */
+#texto .bt{background:var(--creme);color:var(--preto)}
+@media(hover:hover){#texto .bt:hover{background:#fff}}
+#texto a:focus-visible{outline-color:var(--creme)}
+
+/* palco, versão parada */
+#topo{position:relative;z-index:1}
+#palco{position:relative;overflow:hidden;background:var(--preto);color:var(--claro);padding-bottom:110px}
+#palco .ponto{background:#c08a63}
+#abre{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:0 clamp(20px,4.4vw,72px) clamp(26px,5vh,54px)}
+#poster,#veu{position:absolute;inset:0}
+#poster{background:url(img/casa.webp) 50% 50%/cover}
+#veu{background:linear-gradient(#0a0d1400 58%,#0b0d0b8c 82%,#0b0d0bcc)}
+#cena,#dica{display:none}
+#texto{position:relative;z-index:3;width:100%;max-width:1500px;margin:auto auto 0;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+#texto h1{font-size:clamp(45px,6.5vw,108px)}
+#texto>div{width:min(370px,32vw);flex:none;padding-bottom:.6vw}
+#texto p{margin:0 0 22px;font-size:clamp(17px,1.35vw,20px);line-height:1.5;text-wrap:pretty}
+#recurso{display:block;width:min(1280px,100%);height:auto;margin:90px auto 0;-webkit-mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000),linear-gradient(#0000,#000 12% 84%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000),linear-gradient(#0000,#000 12% 84%,#0000);mask-composite:intersect}
+#crm{position:relative;z-index:4;width:min(1240px,calc(100vw - 48px));margin:24px auto 0;color:var(--preto);--mx-h:min(805px,calc(100svh - 130px))}
+#janela{overflow:hidden;border-radius:12px;box-shadow:0 0 0 10px #050505,0 0 0 11px #3a3936}
+#mao{max-width:1120px;margin:120px auto 0;padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:60px}
+#mao img{display:block;width:min(300px,100%);height:auto;margin:0 0 36px;border-radius:46px;box-shadow:0 0 0 7px #050505,0 0 0 9px #6e675d}
+#mao h2{font-size:clamp(36px,4.5vw,76px);line-height:1.04}
+#mao p{margin:20px 0 0;max-width:34ch;font-size:clamp(17px,1.35vw,20px);line-height:1.5;color:#fffaf2c7;text-wrap:pretty}
+
+/* reações */
+#reacoes{position:absolute;inset:0;pointer-events:none}
+#reacoes span{position:absolute;display:flex;align-items:center;gap:9px;padding:12px 18px 12px 14px;border-radius:99px;background:var(--preto);color:var(--claro);font-size:15px;font-weight:500;white-space:nowrap;box-shadow:0 0 0 1px #ffffff26,0 18px 34px -10px #000000a6}
+#reacoes span::before{content:"";width:9px;height:9px;background:#d9a77f}
+
+/* balão que explica cada área do CRM */
+#balao{position:relative;width:min(560px,calc(100vw - 48px));margin:26px auto 0;padding:16px 20px 18px;border-radius:18px;background:var(--creme);color:var(--preto);font-size:15px;line-height:1.45;text-wrap:pretty}
+#balao b{display:block;margin-bottom:4px;font:500 19px/1.2 Raleway,system-ui,sans-serif;letter-spacing:-.01em}
+#balao b::after{content:"";display:inline-block;width:.24em;height:.24em;margin-left:.08em;background:var(--castanho)}
+
+/* o que vem a seguir */
+#final{position:relative;background:var(--creme);padding:clamp(96px,17vh,180px) 24px clamp(80px,13vh,140px)}
+.larg{max-width:1120px;margin:auto}
+#final header{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:24px 80px;align-items:end}
+#final h2{font-size:clamp(36px,4.6vw,66px)}
+#final p,#final h3,#final ol,#final figure,#final blockquote{margin:0}
+#final header p,#como p{color:#0e0e0cb8;text-wrap:pretty}
+#como{list-style:none;counter-reset:n;padding:0;margin-top:clamp(64px,10vh,110px)!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;scroll-margin-top:110px}
+#como li{counter-increment:n;border-top:1px solid #0e0e0c33;padding-top:20px}
+#como li::before{content:counter(n);font:400 20px Raleway,sans-serif;color:var(--castanho)}
+#como h3{font:500 25px/1.2 Raleway,system-ui,sans-serif;letter-spacing:-.02em;margin:26px 0 8px}
+#resultados{margin-top:clamp(72px,12vh,130px)!important;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:18px 80px;scroll-margin-top:110px}
+#resultados .n{grid-row:span 2;line-height:1.4}
+#resultados .n b{display:block;font:400 clamp(72px,8vw,120px)/1 Raleway,sans-serif;letter-spacing:-.05em;font-feature-settings:"lnum"}
+blockquote{font:400 clamp(25px,2.7vw,38px)/1.28 Raleway,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+figcaption{font-size:16px;color:#0e0e0cb8}
+.fecho{display:flex;align-items:center;flex-wrap:wrap;gap:14px 30px;margin-top:clamp(56px,9vh,96px)}
+.liga{padding:12px 0;font-weight:500;text-underline-offset:5px;text-decoration-thickness:1px}
+
+/* palco com scroll */
+.anima #topo{height:calc(var(--alt)*1vh);height:calc(var(--alt)*1lvh);pointer-events:none}
+.anima #palco{position:sticky;top:0;height:100vh;height:100lvh;padding:0;--lb:calc(100lvh - 100svh)}
+.anima #palco a,.anima #crm{pointer-events:auto}
+.anima #abre{position:static;min-height:0;padding:0}
+.anima #cena{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s}
+.anima #cena.pronta{opacity:1}
+:is(.anima,.vai) #poster{background-image:url(img/casa-apagada.webp);background-size:103% auto}
+@media(max-aspect-ratio:3/2){:is(.anima,.vai) #poster{background-size:auto 103%}}
+.anima #texto{position:absolute;left:0;right:0;bottom:var(--lb,0px);padding:0 clamp(20px,4.4vw,72px) clamp(26px,5vh,54px)}
+.anima #recurso,.anima #mao img{display:none}
+.anima #crm{position:absolute;left:0;top:0;margin:0;transform-origin:0 0}
+.anima #janela{box-shadow:none}
+.anima #dica{display:block;position:absolute;z-index:4;left:var(--cx,50%);bottom:24px;transform:translateX(-50%);margin:0;padding:9px 18px;border-radius:99px;background:#0e0e0cd9;font-size:15px;white-space:nowrap}
+.anima #balao{position:absolute;z-index:5;margin:0;left:50%;translate:-50% 0;top:calc(var(--bal-y) + 14px);padding:12px 20px 14px;box-shadow:0 18px 40px -16px #000000b3}
+.anima #palco:is(:not(.balao-lado),.fora-pipeline) #dica{display:none}
+.anima .balao-lado #balao{left:var(--bal-x);translate:none;width:var(--bal);top:var(--y,40%);padding:16px 18px 18px;transition:top .3s cubic-bezier(.23,1,.32,1)}
+.anima .balao-lado #balao:not(.demo)::before{content:"";position:absolute;left:100%;top:var(--seta,34px);width:14px;height:20px;margin:-10px 0 0 -1px;background:var(--creme);clip-path:polygon(0 0,100% 50%,0 100%)}
+.anima #mao{position:absolute;inset:0;max-width:none;margin:0;padding:0;display:block;z-index:3}
+.anima #mao{bottom:var(--lb,0px)}
+.anima #mao article{position:absolute;left:max(clamp(20px,4.4vw,72px),calc(50vw - 750px));top:50%;width:min(41vw,620px);visibility:hidden}
+.anima #mao article>div{transform:translateY(-50%)}
+.anima #final{z-index:2;margin-top:-100vh;margin-top:-100lvh}
+
+@media(max-width:859px){
+  .anima #dica{display:none}
+  #balao{width:min(360px,calc(100vw - 44px));font-size:14px}
+  .anima #balao{top:auto;bottom:calc(104px + var(--lb,0px));width:max-content;max-width:calc(100vw - 64px);padding:10px 16px 11px;font-size:13.5px;line-height:1.35;opacity:0;visibility:hidden;translate:-50% 10px;transition:opacity .25s,translate .25s,visibility .25s;pointer-events:none;background:#0e0e0ca8;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:#fff;box-shadow:inset 0 0 0 1px #ffffff2e,0 12px 26px -12px #00000080}
+  .anima #balao b{display:inline;margin:0 .45em 0 0;font:600 13.5px/1.35 Geist,sans-serif;letter-spacing:0}.anima #balao b::after{display:none}
+  .anima #balao.visto{opacity:1;visibility:visible;translate:-50% 0}
+  #nav{padding-left:20px;gap:6px}
+  #nav nav{display:none}
+  #nav details{display:block}
+  #nav .bt{padding:0 16px}
+  #poster{background-image:url(img/casa.webp);background-position:33% 50%}
+  :is(.anima,.vai) #poster{background-image:url(img/casa-apagada-tel.webp);background-position:29% 50%}
+  #texto{display:block}
+  #texto h1{font-size:clamp(42px,12.4vw,60px)}
+  #texto>div{width:auto;max-width:360px;padding:0}
+  #texto p{margin:14px 0 18px;font-size:17px;line-height:1.45}
+  #veu{background:linear-gradient(#0a0d1400 48%,#0b0d0ba6 74%,#0b0d0bd9)}
+  #crm{width:min(360px,calc(100vw - 44px));--mx-h:min(783px,calc(100svh - 112px))}
+  #janela{border-radius:46px}
+  #recurso{width:150%;margin-left:-32%}
+  #mao{grid-template-columns:1fr;gap:90px}
+  #mao h2{font-size:clamp(36px,11vw,52px)}
+  #mao p{font-size:17px;line-height:1.45;margin-top:12px}
+  .anima #mao article{left:22px;right:22px;width:auto;top:92px}
+  .anima #mao article>div{transform:none}
+  #reacoes span{font-size:14px;padding:10px 15px 10px 12px}
+  #final header,#como,#resultados{grid-template-columns:minmax(0,1fr)}
+  #como{gap:30px}#como h3{margin-top:12px}
+  #resultados .n{grid-row:auto;margin-bottom:14px}
+}

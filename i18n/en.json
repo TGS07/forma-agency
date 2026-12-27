@@ -204,13 +204,13 @@
  "index.footer-nav.05": "© 2026 FORMA",
  "index.footer-nav.06": "Websites, CRMs and automations",
  "index.footer-nav.07": "Back to top ↑",
- "index.footer-nav.08": "This website uses cookies to analyse traffic (Google Analytics). By accepting, you agree to the collection of anonymous browsing data. <a href=\"#\" style=\"color:#D9A77F;text-decoration:underline;font-weight:500\">Privacy policy</a>",
+ "index.footer-nav.08": "This website uses cookies to analyse traffic (Google Analytics). By accepting, you agree to the collection of anonymous browsing data. <a href=\"/en/privacy\" style=\"color:#D9A77F;text-decoration:underline;font-weight:500\">Privacy policy</a>",
  "index.footer-nav.09": "Decline",
  "index.footer-nav.10": "Accept",
  "index.meta.title": "FORMA. — Websites, CRMs and automations for real estate",
  "crm.meta.description": "A CRM built around your team: no lead forgotten, every property matched to the right clients and the repetitive work running on its own. First conversation free.",
  "crm.meta.og_site_name": "FORMA.",
- "crm.meta.og_title": "FORMA CRM — close more deals with the team you already have",
+ "crm.meta.og_title": "Custom Real Estate CRM for Agencies | FORMA",
  "crm.meta.og_description": "A CRM built from scratch around the way your team sells. First conversation free.",
  "crm.meta.og_image_alt": "FORMA CRM, a CRM built to measure: dashboard with contacts, viewings and automations",
  "crm.head.02": "Skip to content",
@@ -242,7 +242,7 @@
  "crm.automacoes.18": "Client D",
  "crm.automacoes.19": "Last contact 18 months ago",
  "crm.automacoes.20": "WhatsApp · Personalised message",
- "crm.automacoes.21": "Hi Marta, are you still looking for a 3-bed in Lisbon? A property has just come in that might interest you.",
+ "crm.automacoes.21": "“Hi Marta, are you still looking for a 3-bed in Lisbon? A property has just come in that might interest you.”",
  "crm.automacoes.22": "Every new property is checked against every client’s preferences. Matches reach the right agent in seconds, before the client sees the property anywhere else.",
  "crm.automacoes.26": "New property",
  "crm.automacoes.27": "3-bed · Campo de Ourique",
@@ -258,12 +258,12 @@
  "crm.automacoes.40": "0:42 · portrait and landscape",
  "crm.if-cta.01": "What does each",
  "crm.if-cta.02": "<em>forgotten</em> lead cost you?",
- "crm.if-cta.03": "In a first conversation, free and with no commitment, we show you where your team is losing deals and what your CRM would look like. We reply within 24 working hours.",
+ "crm.if-cta.03": "In a first conversation, free and with no obligation, we show you where your team is losing deals and what your CRM would look like. We reply within one working day.",
  "crm.if-cta.04": "Talk to us",
  "crm.footer.01": "Every week without a CRM is a week of lost leads. <br>Talk to us today.",
  "crm.footer-nav.01": "Solutions",
  "crm.footer-nav.02": "FORMA CRM demo video",
- "crm.meta.title": "FORMA CRM — custom-built CRMs · FORMA.",
+ "crm.meta.title": "Custom Real Estate CRM for Agencies | FORMA",
  "solucoes.meta.description": "Websites, custom software, automations and AI assistants for clinics, restaurants, law firms, shops, gyms and any other business.",
  "solucoes.menu-nav.01": "Your sector",
  "solucoes.menu-nav.02": "How we work",
@@ -285,7 +285,7 @@
  "solucoes.setores.12": "Other",
  "solucoes.setores.13": "Health and wellbeing",
  "solucoes.setores.14": "Fewer calls, more appointments booked and patients who turn up.",
- "solucoes.setores.15": "Talk to us about my clinic",
+ "solucoes.setores.15": "Let’s talk about my clinic",
  "solucoes.setores.16": "Online appointment booking",
  "solucoes.setores.17": "Patients pick a time on your website, at any hour, without picking up the phone.",
  "solucoes.setores.18": "Automatic reminders",
@@ -312,8 +312,8 @@
  "solucoes.servicos.18": "Automatic reminders and messages",
  "solucoes.servicos.19": "Data always in sync between systems",
  "solucoes.servicos.20": "Request",
- "solucoes.servicos.21": "Processes",
- "solucoes.servicos.22": "Sends",
+ "solucoes.servicos.21": "Process",
+ "solucoes.servicos.22": "Send",
  "solucoes.servicos.23": "No manual steps",
  "solucoes.servicos.24": "An assistant trained on your business information, answering your clients at any hour.",
  "solucoes.servicos.25": "Replies on your website, WhatsApp or email",
@@ -377,8 +377,8 @@
  "solucoes.contacto.01": "— Contact",
  "solucoes.contacto.02": "Shall we talk about",
  "solucoes.contacto.03": "",
- "solucoes.contacto.04": "Tell us what you need. We reply within 24 working hours.",
- "solucoes.contacto.05": "First conversation free and with no commitment",
+ "solucoes.contacto.04": "Tell us what you need. We reply within one working day.",
+ "solucoes.contacto.05": "First conversation free and with no obligation",
  "solucoes.contacto.06": "A clear proposal, with timeline and budget",
  "solucoes.contacto.07": "Support after launch",
  "solucoes.slform.01": "Name *",
@@ -394,7 +394,7 @@
  "solucoes.slform.11": "Tell us how your business works and what you’d like to improve.",
  "solucoes.slform.12": "Send",
  "solucoes.slform.13": "Message sent.",
- "solucoes.slform.14": "Thanks for getting in touch. We reply within 24 working hours.",
+ "solucoes.slform.14": "Thanks for getting in touch. We reply within one working day.",
  "solucoes.slform.15": "Send another message",
  "solucoes.footer.01": "See how we can help your business grow. <br>Talk to us today.",
  "solucoes.footer-nav.01": "Websites, software and automation",
@@ -424,7 +424,7 @@
  "contacto.contactform.12": "Tell us a little about where things stand today, what you want to improve and what success would look like for you.",
  "contacto.contactform.13": "Send message",
  "contacto.contactform.14": "Message sent!",
- "contacto.contactform.15": "We’ve received your message and will reply within 24 working hours.",
+ "contacto.contactform.15": "We’ve received your message and will reply within one working day.",
  "contacto.contactform.16": "← Back to site",
  "contacto.contactform.17": "This website uses cookies to analyse traffic (Google Analytics). By accepting, you agree to the collection of anonymous browsing data.",
  "contacto.meta.title": "Contact — FORMA.",
@@ -439,7 +439,7 @@
  "ai-chat.top.08": "Points you to the team",
  "ai-chat.top.09": "— for quotes and specific cases, it shows you how to reach us.",
  "ai-chat.top.10": "Prefer to talk to a person?",
- "ai-chat.top.11": "Our team replies within 24 working hours.",
+ "ai-chat.top.11": "Our team replies within one working day.",
  "ai-chat.top.12": "F<b>.</b>",
  "ai-chat.top.13": "FORMA<b>.</b> AI",
  "ai-chat.top.14": "Replies in seconds",
@@ -459,7 +459,7 @@
    "name": "Clinics",
    "kick": "Health and wellbeing",
    "intro": "Fewer calls, more appointments booked and patients who turn up.",
-   "cta": "Talk to us about my clinic",
+   "cta": "Let’s talk about my clinic",
    "ex": [
     [
      "Online appointment booking",
@@ -478,8 +478,8 @@
   "restaurantes": {
    "name": "Restaurants",
    "kick": "Food and drink",
-   "intro": "Full tables, without spending the service on the phone.",
-   "cta": "Talk to us about my restaurant",
+   "intro": "Full tables, without being stuck on the phone all service.",
+   "cta": "Let’s talk about my restaurant",
    "ex": [
     [
      "Website with menu and bookings",
@@ -499,7 +499,7 @@
    "name": "Law firms",
    "kick": "Legal services",
    "intro": "More time for cases, less for paperwork.",
-   "cta": "Talk to us about my firm",
+   "cta": "Let’s talk about my firm",
    "ex": [
     [
      "Client portal",
@@ -511,7 +511,7 @@
     ],
     [
      "Automatic enquiry triage",
-     "Every request is classified and routed to the right person."
+     "Every request is sorted and sent to the right person."
     ]
    ]
   },
@@ -519,7 +519,7 @@
    "name": "Shops",
    "kick": "Retail",
    "intro": "Sell online and in store, without doing the work twice.",
-   "cta": "Talk to us about my shop",
+   "cta": "Let’s talk about my shop",
    "ex": [
     [
      "Online shop",
@@ -539,7 +539,7 @@
    "name": "Gyms",
    "kick": "Sport and fitness",
    "intro": "Full classes and members who stay.",
-   "cta": "Talk to us about my gym",
+   "cta": "Let’s talk about my gym",
    "ex": [
     [
      "Class booking",
@@ -559,7 +559,7 @@
    "name": "Accounting",
    "kick": "Financial services",
    "intro": "Less paper going back and forth and more time to advise your clients.",
-   "cta": "Talk to us about my practice",
+   "cta": "Let’s talk about my practice",
    "ex": [
     [
      "Document collection",
@@ -579,7 +579,7 @@
    "name": "Hospitality",
    "kick": "Tourism and accommodation",
    "intro": "More direct bookings and fewer commissions.",
-   "cta": "Talk to us about my property",
+   "cta": "Let’s talk about my property",
    "ex": [
     [
      "Website with direct bookings",
@@ -599,7 +599,7 @@
    "name": "Another sector",
    "kick": "Any business",
    "intro": "Your sector isn’t on the list? No problem.",
-   "cta": "Talk to us about my business",
+   "cta": "Let’s talk about my business",
    "msg": "We work with all kinds of businesses. Tell us how your day-to-day works and we’ll show you where technology can save time and bring in more clients."
   }
  },
@@ -929,7 +929,7 @@
     "book",
     "talk to"
    ],
-   "answer": "You can reach us through the <a href='contacto.html'>contact form</a> or at forma.work@gmail.com. We reply within 24 working hours."
+   "answer": "You can reach us through the <a href='contacto.html'>contact form</a> or at forma.work@gmail.com. We reply within one working day."
   },
   {
    "id": "location",
@@ -956,7 +956,7 @@
    "answer": "You are welcome! When you are ready to move forward, use the <a href='contacto.html'>contact form</a>. The first conversation is free."
   }
  ],
- "chat.fallback": "I don't have the right answer for that and would rather not guess. Our team will get back to you within 24 working hours: just use the <a href='contacto.html'>contact form</a>.",
+ "chat.fallback": "I don't have the right answer for that and would rather not guess. Our team will get back to you within one working day: just use the <a href='contacto.html'>contact form</a>.",
  "chat.ui": {
   "greeting": "Hi! I'm the <strong>FORMA<em>.</em></strong> assistant. I can answer questions about our services, timelines and how we work. How can I help?",
   "chips": [
@@ -971,7 +971,7 @@
  "index.cta.forma": "shape",
  "solucoes.top.do": "around",
  "solucoes.processo.proposta": "Proposal",
- "contacto.meta.description": "Talk to FORMA about your website, CRM, automations or AI assistant. We reply within 24 working hours.",
+ "contacto.meta.description": "Talk to FORMA about your website, CRM, automations or AI assistant. We reply within one working day.",
  "crm.meta.og_image": "media/og-crm-en.jpg",
  "common.language": "Language",
  "crm.nav.visita": "Guided tour",

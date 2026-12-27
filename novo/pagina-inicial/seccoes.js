@@ -1,0 +1,151 @@
+// Secções com scroll. Cada cena recebe p, de 0 a 1: quanto já se andou enquanto está presa ao ecrã.
+(() => {
+const AQUI = new URL('.', document.currentScript.src).href, raiz = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+const seg = (p, a, b) => { const t = lim((p - a) / (b - a)); return t * t * (3 - 2 * t); };
+const cor = (a, b, t) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], t))).join()})`;
+const PRETO = [14, 14, 12], AREIA = [230, 223, 210], NOITE = [38, 34, 30], CREME = [244, 241, 235];
+const sobe = (e, q, d = 24) => { q.style.opacity = e; q.style.transform = `translateY(${(1 - e) * d}px)`; };
+let W = innerWidth, H = innerHeight;
+
+// 1. A frase que se divide: o olhar vai para uma palavra, depois para a outra, e as duas juntam-se
+const frase = (() => {
+  const s = $('#final'), [um, ou, dois, fim] = s.querySelectorAll('h2 span');
+  return p => {
+    const a = seg(p, .1, .2) - seg(p, .33, .4), b = seg(p, .36, .44) - seg(p, .57, .63), junta = seg(p, .6, .74), entra = seg(p, 0, .1), lado = W < 768 ? 19 : 24, cresce = W < 768 ? .07 : .16;
+    const luz = (x, o) => lim(entra * mix(.92, .16, o) + x * .1) * (1 - seg(p, .69, .75));
+    um.style.opacity = luz(a, b); dois.style.opacity = luz(b, a);
+    um.style.transform = `translateX(${junta * lado}vw) scale(${1 + a * cresce})`;
+    dois.style.transform = `translateX(${-junta * lado}vw) scale(${1 + b * cresce})`;
+    ou.style.opacity = entra * (1 - lim(a + b) * .6) * (1 - junta);
+    const e = seg(p, .72, .82); fim.style.opacity = e; fim.style.transform = `scale(${mix(.86, 1, e)})`;
+  };
+})();
+// Anúncio: chega pequeno e deitado, endireita-se, cresce e empurra as palavras para os lados; no fim o fundo clareia
+const anuncio = (() => {
+  const s = $('#anuncio'), fixo = s.firstElementChild, tela = s.querySelector('.tela'), [e1, e2] = s.querySelectorAll('h2 span'), t = s.querySelector('h2'), luz = $('#luz');
+  return p => {
+    const tel = W < 768, w = tel ? Math.min(W - 20, (H - 76) * .5625) : Math.min((H - 112) * .5625, W * .36), alto = w / .5625, g = seg(p, .03, .46), a = seg(p, 0, .36), k = mix(tel ? .58 : .42, 1, g), meio = tel ? 66 + alto / 2 : 84 + alto / 2;
+    tela.style.width = w + 'px';
+    tela.style.transform = `translate(${W / 2 - w / 2}px,${mix(H * (tel ? .64 : .56), meio, g) - alto / 2}px) perspective(1400px) rotateX(${mix(46, 0, a)}deg) rotateZ(${mix(-13, 0, a)}deg) scale(${k})`;
+    if (tel) { const x = seg(p, .1, .3); t.style.opacity = 1 - x; t.style.transform = `translateY(${-x * 40}px)`; }
+    else { const x = w * k / 2 + mix(W * .035, W * .03, g); t.style.opacity = 1; t.style.transform = ''; e1.style.transform = `translate(${W / 2 - x}px,${H / 2}px) translate(-100%,-50%)`; e2.style.transform = `translate(${W / 2 + x}px,${H / 2}px) translateY(-50%)`; }
+    const c = seg(p, .9, .99); luz.style.opacity = seg(p, .16, .5) * .62 * (1 - c); fixo.style.background = cor(PRETO, AREIA, c); s.style.background = c > .5 ? cor(PRETO, AREIA, 1) : ''; t.style.color = cor([255, 250, 242], PRETO, seg(p, .92, .97)); s.toggleAttribute('data-claro', c > .5);
+  };
+})();
+// 2. As peças pousam no CRM, uma a uma, até alguém mexer nos botões
+const crm = (() => {
+  const f = $('.escolhas'); return p => { if (!f.dataset.mao) f.dispatchEvent(new CustomEvent('ligar', { detail: Math.floor(lim((p - .06) / .13, 0, 9)) })); };
+})();
+// 3. O dia: anda para o lado e o fundo segue a hora
+const dia = (() => {
+  const s = $('#dia'), fixo = s.firstElementChild, via = $('#linha'), sol = $('#sol'), CEU = [[7, AREIA], [10, CREME], [13, CREME], [16, AREIA], [18.4, NOITE], [22, PRETO]];
+  let hs = [8];
+  const ler = () => { hs = [...via.querySelectorAll('time')].map(t => { const [h, m] = t.textContent.split(':'); return +h + m / 60; }); s.style.setProperty('--n', hs.length); };
+  via.addEventListener('mudou', () => { ler(); pedir(); }); ler();
+  return p => {
+    const n = hs.length - 1, x = lim((p - .05) / .88) * n, i = Math.min(Math.max(0, n - 1), Math.floor(x)), t = seg(x - i, .22, .88), k = n ? i + t : 0;
+    via.style.transform = `translateX(${-k * W}px)`;
+    const h = n ? mix(hs[i], hs[i + 1], t) : hs[0]; let c = CEU.findIndex(q => q[0] > h); c = c < 0 ? CEU.length - 1 : Math.max(1, c);
+    const fundo = cor(CEU[c - 1][1], CEU[c][1], lim((h - CEU[c - 1][0]) / (CEU[c][0] - CEU[c - 1][0]))), claro = h < 17.2;
+    fixo.style.background = s.style.background = fundo; fixo.style.color = claro ? '#0e0e0c' : '#fffaf2'; s.toggleAttribute('data-claro', claro);
+    const g = lim((h - 7.5) / 16); sol.style.transform = `translate(${mix(W < 768 ? .06 : .8, .9, g) * W}px,${(W < 768 ? .31 - Math.sin(g * Math.PI) * .07 : .25 - Math.sin(g * Math.PI) * .12) * H}px) rotate(${g * 270}deg)`; sol.style.background = h > 16 ? '#e0ab80' : '#8c5a3a';
+  };
+})();
+// 4. Galeria lateral
+const clientes = (() => { const via = $('.via'), fs = $$('.foto img'), ns = $$('#clientes .n b');
+  // os números contam uma vez, em 1 s, quando aparecem: quem pára a ver o filme vê sempre o resultado certo
+  const olho = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; olho.unobserve(e.target); const t = e.target.textContent, n = +t.match(/\d+/)[0], o = { v: 0 }; gsap.to(o, { v: n, duration: 1, ease: 'power2.out', onUpdate: () => { e.target.textContent = t.replace(/\d+/, Math.round(o.v)); } }); }), { threshold: .5 }); ns.forEach(b => olho.observe(b));
+  return p => { const x = seg(p, .2, .8); via.style.transform = `translateX(${-x * W}px)`; fs.forEach((f, i) => { f.style.transform = `translateX(${(x - i) * 11}%)`; }); }; })();
+// 5. Testemunhos, palavra a palavra
+const testemunhos = (() => {
+  const fs = $$('#testemunhos figure').map(f => { const q = f.firstElementChild, ps = q.textContent.split(' '); q.replaceChildren(...ps.flatMap((w, i) => { const x = document.createElement('span'); x.textContent = w; return i ? [' ', x] : [x]; })); return [f, [...q.children], f.lastElementChild]; });
+  return p => { const n = fs.length; fs.forEach(([f, ps, quem], i) => {
+    const t = p * n - i, ve = (i ? seg(t, 0, .1) : 1) * (i < n - 1 ? 1 - seg(t, .9, 1) : 1); f.style.visibility = ve > .01 && t > -.01 && t < 1.01 || (i === n - 1 && t >= 1) || (!i && t <= 0) ? 'visible' : 'hidden'; f.style.opacity = ve;
+    const k = lim((t - .04) / .62) * (ps.length + 5); ps.forEach((w, j) => { w.style.opacity = .16 + .84 * lim((k - j) / 5); }); sobe(seg(t, .04, .2), quem, 16);
+  }); };
+})();
+// 6. Retratos: aparecem à volta do título e arrumam-se numa fila
+const equipa = (() => {
+  const t = $('#equipa h2'), sub = $('#equipa .diz p'), ls = $$('#equipa li'), L = [[-.33, -.25, 1.25], [.31, -.27, .95], [-.12, .28, 1.1], [-.25, .29, .9]];
+  return p => {
+    const tel = W < 768, w = tel ? W * .285 : Math.min(W * .17, H * .34), alto = w * 1.12, n = ls.length, vao = tel ? 10 : Math.min(48, W * .03), f = seg(p, .42, .66), ft = seg(p, .54, .72);
+    ls.forEach((l, i) => {
+      l.style.setProperty('--w', w + 'px'); const [x, y, s] = L[i % 4], e = seg(p, .02 + i * .07, .2 + i * .07), col = i - (n - 1) / 2;
+      const fx = col * (w + vao), fy = tel ? Math.max(-H * .5 + 334 + alto / 2, H * .04) : H * .13;
+      const sx = x * W * (tel ? .92 : 1), sy = y * H + (.45 - p) * H * (.2 + i * .09);
+      l.style.transform = `translate(${W / 2 + mix(sx, fx, f) - w / 2}px,${H / 2 + mix(sy, fy, f) - alto / 2}px) scale(${mix(e * s * (tel ? 1.25 : 1), 1, f)}) rotate(${mix((i % 2 ? 1 : -1) * (1 - e) * 14, 0, f)}deg)`;
+      const m = seg(p, .74, .84); for (const q of [l.children[1], l.children[2]]) q.style.opacity = m;
+    });
+    const alvo = tel ? -H * .5 + 132 : -H * .29, k = tel ? 1 : .72; t.style.transform = `translateY(${ft * alvo}px) scale(${mix(1, k, ft)})`; const m = seg(p, .72, .82); sub.style.opacity = m; sub.style.transform = `translateY(${alvo - (tel ? 6 : 44)}px)`;
+  };
+})();
+// 7. Do desenho à casa
+const metodo = (() => {
+  const [r, c] = $$('#metodo .casa img'), l = $('.regua1'), ps = $$('#metodo li'), caixa = $('#metodo .casa');
+  return p => {
+    const a = seg(p, .02, .46), b = seg(p, .54, .86), k = caixa.getBoundingClientRect(), v = x => lim((x * W - k.left) / k.width) * 100;
+    r.style.clipPath = `inset(0 ${100 - v(a)}% 0 ${v(b)}%)`; c.style.clipPath = `inset(0 ${100 - v(b)}% 0 0)`;
+    const x = b > 0 ? b : a; l.style.transform = `translateX(${x * W - 1}px)`; l.style.opacity = x > .003 && x < .997 ? 1 : 0;
+    ps.forEach((q, i) => { const de = [-.1, .29, .62][i], ate = [.27, .6, 2][i]; sobe(seg(p, de, de + .05) * (1 - seg(p, ate - .03, ate + .02)), q); });
+  };
+})();
+// 10. Fecho: o sol põe-se e as luzes da casa apagam-se, menos a do terraço. Divisões em % da fotografia: esquerda, direita, cima, baixo
+const fecho = (() => {
+  const LUZ = [[33, 42.5, 34, 63], [48, 66.5, 45, 69], [67, 92, 11, 44], [41.3, 52, 31, 62], [48, 66.5, 18, 45], [66.5, 94, 40, 78]], casa = $('#fecho .casa');
+  const nova = (n, m = '') => { const i = new Image(2000, 1333); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '(max-width:767px) 1px, 116vw'; i.srcset = `${AQUI}img/${n}.webp 2000w, ${AQUI}img/${n}-g.webp 3000w`; i.src = `${AQUI}img/${n}.webp`; i.style.cssText = m; casa.append(i); return i; };
+  const L = LUZ.map(([a, b, c, d]) => { const m = `linear-gradient(90deg,#0000 ${a}%,#000 ${a + 3}%,#000 ${b - 3}%,#0000 ${b}%),linear-gradient(#0000 ${c}%,#000 ${c + 1}%,#000 ${d - 4}%,#0000 ${d}%)`; return nova('villa-acesa', `-webkit-mask:${m};mask:${m};-webkit-mask-composite:source-in;mask-composite:intersect`); }), tudo = nova('villa');
+  const fica = () => W < 768 ? 1 : 5;   // ao alto fica acesa a sala; ao baixo, o terraço
+  const ts = [$('#fecho h2'), $('#fecho .txt p'), $('#fecho .acoes')];
+  const f = p => {
+    tudo.style.opacity = 1 - seg(p, .03, .12); L.forEach((l, i) => { l.style.opacity = i === fica() ? 1 : 1 - seg(p, .13 + i * .066, .17 + i * .066); });
+    ts.forEach((t, i) => sobe(seg(p, .46 + i * .08, .6 + i * .08), t, 30)); ts[2].style.visibility = p > .6 ? '' : 'hidden';
+  };
+  f.parar = () => { tudo.style.opacity = 0; L.forEach((l, i) => { l.style.opacity = i === fica() ? 1 : 0; }); ts.forEach(t => t.removeAttribute('style')); }; return f;
+})();
+
+// 8. Tapete de sites: três colunas que andam em sentidos contrários
+const tapete = (() => {
+  const s = $('#servicos'), d = $('.tapete>div');
+  const cs = [0, 1, 2].map(k => { const c = document.createElement('span'); for (let i = 0; i < 8; i++) { const m = new Image(720, 461); m.loading = 'lazy'; m.decoding = 'async'; m.alt = ''; m.src = `${AQUI}img/sites/${(i * 3 + k * 5) % 8 + 1}.webp`; c.append(m); } d.append(c); return c; });
+  const f = p => cs.forEach((c, k) => { c.style.transform = `translateY(${k % 2 ? -34 + p * 30 : -p * 34}%)`; }); f(.5); f.el = s; return f;
+})();
+// Outros setores: um baralho de fotografias. A de cima sai, a palavra roda e aparece a seguinte
+const setores = (() => {
+  const cs = $$('.baralho img'), n = cs.length, fita = $('.roda b'); cs.forEach((c, i) => { c.style.zIndex = n - i; });
+  return p => {
+    const x = lim((p - .06) / .84) * (n - 1), i = Math.min(n - 2, Math.floor(x)), k = i + seg(x - i, .3, .95); fita.style.setProperty('--k', k);
+    cs.forEach((c, j) => { const sai = lim(k - j), d = Math.max(0, j - k); c.style.transform = sai ? W < 860 ? `translate(${-sai * 118}%,${-sai * 14}%) rotate(${-sai * 16}deg)` : `translate(${sai * 34}%,${-sai * 135}%) rotate(${sai * 20}deg)` : `translate(${d * 3.2}%,${-d * 3.6}%) scale(${1 - d * .05}) rotate(${d * 2.2}deg)`; c.style.opacity = sai === 1 || d > 3 ? 0 : 1; });
+  };
+})();
+
+const CENAS = [['#final', frase], ['#anuncio', anuncio], ['#automacoes', crm], ['#dia', dia], ['#clientes', clientes], ['#testemunhos', testemunhos], ['#equipa', equipa], ['#metodo', metodo], ['#setores', setores], ['#fecho', fecho]].map(([s, f]) => ({ el: $(s), f, p: null }));
+CENAS.push({ el: tapete.el, f: tapete, p: null, solta: true });
+let ligado = false, quadro = 0, antes = 0;
+const passo = agora => {
+  quadro = 0; if (!ligado) return; let mexe = false; const dt = Math.min(64, agora - antes || 16), suave = 1 - Math.exp(-dt / 85); antes = agora;
+  for (const c of CENAS) {
+    const r = c.el.getBoundingClientRect(), livre = r.height - H; if (r.bottom < -H * .5 || r.top > H * 1.5) { if (c.p !== null) { const f = r.top > 0 ? 0 : 1; if (c.p !== f) c.f(c.p = f); } continue; }
+    const alvo = c.solta ? lim((H - r.top) / (r.height + H)) : c.el.id === 'automacoes' && getComputedStyle(c.el.firstElementChild).position !== 'sticky' ? lim((H * .8 - $('.escolhas').getBoundingClientRect().top) / (H * .9)) : lim(-r.top / livre);
+    c.p = c.p === null || Math.abs(alvo - c.p) < .0004 ? alvo : c.p + (alvo - c.p) * suave; if (c.p !== alvo) mexe = true; c.f(c.p);
+  }
+  document.dispatchEvent(new Event('cenas')); if (mexe) pedir();
+};
+function pedir() { quadro ||= requestAnimationFrame(passo); }
+const estado = () => {
+  const sim = raiz.classList.contains('anima'); if (sim === ligado) return; ligado = sim;
+  if (sim) { CENAS.forEach(c => { c.p = null; }); pedir(); }
+  else { // versão parada: tira tudo o que o scroll pôs
+    for (const s of ['#final', '#anuncio', '#dia', '#clientes', '#testemunhos', '#equipa', '#metodo', '#setores']) { const q = $(s); [q, ...q.querySelectorAll('[style]')].forEach(e => e.removeAttribute('style')); }
+    $('#anuncio').removeAttribute('data-claro'); $('#dia').setAttribute('data-claro', ''); fecho.parar(); tapete(.5); const f = $('.escolhas'); if (!f.dataset.mao) f.dispatchEvent(new CustomEvent('ligar', { detail: 9 }));
+  }
+};
+const medir = () => { W = raiz.clientWidth; const x = Object.assign(document.createElement('div'), { style: 'position:fixed;top:0;height:100svh' }); document.body.append(x); H = x.offsetHeight || innerHeight; x.remove(); pedir(); };
+fecho.parar(); medir(); estado(); new MutationObserver(estado).observe(raiz, { attributes: true, attributeFilter: ['class'] });
+addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', medir);
+// ligações para secções presas: param onde o conteúdo já está à vista
+addEventListener('click', e => {
+  const a = e.target.closest?.('a[href^="#"]'), s = a && a.hash.length > 1 && a.hash !== '#crm' && $(a.hash); if (!s || !ligado || !s.matches('.cena')) return;
+  e.preventDefault(); const r = s.getBoundingClientRect(), livre = Math.max(0, r.height - H); scrollTo({ top: scrollY + r.top + (s.id === 'automacoes' && innerWidth < 1024 ? 0 : livre * (s.dataset.ir || 0)), behavior: 'smooth' });
+});
+})();

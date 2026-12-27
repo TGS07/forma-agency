@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "python3 novo/pagina-inicial/fonte/gerar.py && node scripts/build.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0"
