@@ -107,6 +107,11 @@ function seo(lang, page, tpl) {
     description: COPY[lang]['index.meta.description'], inLanguage: lang === 'pt' ? 'pt-PT' : 'en-GB',
     areaServed: 'PT', address: { '@type': 'PostalAddress', addressLocality: 'Lisboa', addressCountry: 'PT' },
   })}</script>`);
+  // structured data: the CRM page as a service of FORMA (invisible, only for search engines)
+  if (page.src === 'crm') { const nome = lang === 'pt' ? 'CRM imobiliário à medida' : 'Custom real estate CRM', inicio = lang === 'pt' ? `${SITE_URL}/` : `${SITE_URL}/en/`; out.push(`<script type="application/ld+json">${jsValue({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Service', name: nome, serviceType: nome, description: desc, url: abs(lang), provider: { '@type': 'ProfessionalService', '@id': `${SITE_URL}/#org`, name: 'FORMA.', url: `${SITE_URL}/` }, areaServed: ['Lisboa', 'Cascais', 'Oeiras', 'Sintra', 'Portugal'] },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'FORMA', item: inicio }, { '@type': 'ListItem', position: 2, name: nome, item: abs(lang) }] },
+  ] })}</script>`); }
   out.push(`<style>
   .lang-sw{display:inline-flex;align-items:center;gap:2px;font-family:var(--geist,'Geist',system-ui,sans-serif);font-size:12px;font-weight:500;letter-spacing:.08em;line-height:1;color:inherit}
   .lang-sw a{display:inline-flex;align-items:center;min-height:44px;padding:0 5px;color:inherit;text-decoration:none;opacity:.72;transition:opacity .2s ease}
