@@ -49,7 +49,7 @@ h1,h2,#balao b{font-family:var(--titulo);font-weight:500;letter-spacing:-.04em}
 .pe p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin:16px 0 0;font-size:15px}.pe p>a{padding:8px 0}.pe .idioma{margin-left:auto}
 #barra :focus-visible,#menu :focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
 
-/* abertura: textos num só bloco à esquerda, sobre o céu escurecido; a casa fica livre à direita, com os avisos do CRM */
+/* abertura: textos num só bloco à esquerda, sobre o céu escurecido; a casa fica livre à direita */
 #poster{background:url(../1-macbook/img/aberturas/2-foto.webp) 50% 50%/cover}
 :is(.anima,.vai) #poster{background-image:url(../1-macbook/img/aberturas/2-antes.webp);background-size:var(--ab);background-position:var(--ab-p)}
 #veu{background:linear-gradient(#0a0d1480,#0a0d1400 20%),linear-gradient(90deg,#0a0d14e0,#0a0d14b8 30%,#0a0d1452 50%,#0a0d1400 68%)}
@@ -60,18 +60,6 @@ h1,h2,#balao b{font-family:var(--titulo);font-weight:500;letter-spacing:-.04em}
 #texto .frase{margin:0;font:500 clamp(44px,5.7vw,100px)/1.02 var(--titulo);letter-spacing:-.04em}
 #texto>.titulo{width:auto;padding:0}
 #texto .bt{min-height:60px;padding:0 32px;background:var(--cobre);color:var(--preto)}@media(hover:hover){#texto .bt:hover{background:#d9a77f}}
-#avisos{position:absolute;z-index:3;right:max(clamp(20px,4.4vw,72px),calc(50vw - 690px));bottom:clamp(40px,9vh,96px);width:min(330px,34vw);display:grid;gap:10px;color:var(--preto)}
-#avisos>div{display:flex;gap:13px;align-items:center;padding:14px 18px 15px 14px;border-radius:24px;background:#fbf7f033;-webkit-backdrop-filter:blur(18px) saturate(1.5) brightness(1.12);backdrop-filter:blur(18px) saturate(1.5) brightness(1.12);box-shadow:inset 0 0 0 1px #ffffff59,inset 0 1px 0 #ffffff80,0 24px 50px -18px #0a0d1499}
-#avisos i{flex:none;display:grid;place-content:center;grid-auto-flow:column;align-items:end;width:44px;height:44px;border-radius:12px;background:var(--preto);color:#fffaf2;font:600 20px/1 Raleway,sans-serif}
-#avisos u{width:4px;height:4px;margin:0 0 3px 2px;background:#c08a63}
-#avisos .ok{align-items:center;background:#1f7a4d}#avisos svg{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#avisos p{flex:1;display:grid;grid-template-columns:1fr auto;gap:1px 10px;margin:0;font-size:15px;line-height:1.36}
-#avisos b{font-weight:600}#avisos small{font-size:13px;color:#0e0e0cb3}#avisos span{grid-column:1/-1;color:#0e0e0ce0;text-wrap:pretty}
-.sino{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-6px -8px -6px 0;padding:0;border:0;border-radius:50%;background:none;color:#0e0e0cb3;cursor:pointer;pointer-events:auto}#avisos .sino svg{stroke:currentColor;stroke-width:1.8;transform-origin:50% 10%}
-.toca .sino svg{animation:badala .7s ease-in-out}@keyframes badala{20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}@media(prefers-reduced-motion:reduce){.toca .sino svg{animation:none}}
-.anima #avisos>div{opacity:0}
-.anima:not(.espera) #cena.pronta~#avisos>div{animation:chega .8s cubic-bezier(.2,1.1,.3,1) 2.3s both}
-@keyframes chega{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1}}
 
 @media(max-width:1023px){.direita nav{display:none}}
 @media(max-width:767px){.falar,#barra .idioma{display:none}#barra{padding-block:10px}
@@ -81,11 +69,10 @@ h1,h2,#balao b{font-family:var(--titulo);font-weight:500;letter-spacing:-.04em}
   #poster{background-image:url(../1-macbook/img/aberturas/2-foto-tel.webp);background-position:40% 50%}
   #abre{align-items:flex-end}#texto{margin:auto auto 0}#texto,.anima #texto{justify-content:flex-end;gap:26px;padding-bottom:clamp(24px,5vh,44px)}
   #texto h1{font-size:17px;margin-bottom:12px;max-width:20em}#texto .frase{font-size:clamp(36px,11.9vw,60px)}
-  /* no telemóvel os avisos chegam por cima, como no iPhone */
-  #avisos{inset:76px 16px auto;width:auto;max-width:400px;margin:auto}#avisos>div{padding:12px 16px 13px 12px;border-radius:22px}#avisos p{font-size:14.5px}
-  .anima:not(.espera) #cena.pronta~#avisos>div{animation-name:chegaTel}
-  @keyframes chegaTel{from{opacity:0;transform:translateY(-40px) scale(.96)}to{opacity:1}}
 }
+/* telemóvel: convite para mexer no CRM; fica até ao primeiro toque */
+@media(max-width:859px){.anima #balao.demo{background:var(--cobre);color:var(--preto);padding:11px 18px 12px;border-radius:99px;font-size:14.5px;white-space:nowrap;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 14px 30px -10px #00000099}.anima #balao.demo b{font-size:14.5px}.anima:has(#cookies:not([hidden])) #balao.demo{bottom:calc(206px + var(--lb,0px))}
+  @media(prefers-reduced-motion:no-preference){.anima #balao.demo.visto{animation:convida 1.8s ease-in-out .5s 3}@keyframes convida{50%{scale:1.05}}}}
 /* quando o CRM passa por baixo da barra, ela precisa de fundo (no fecho também, já sobre preto) */
 #barra.andou:not(.clara){background:#0e0e0ceb}html:not(.anima) #crm{scroll-margin-top:96px}
 

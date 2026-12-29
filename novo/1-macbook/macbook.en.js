@@ -79,7 +79,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
     .fromTo(s, { avisado: 0 }, { avisado: 1, duration: .25, ease: 'none' }, 2.75);
   let troca, fimMexer;
   if (tel) {
-    troca = 10.1; fimMexer = SOBE;
+    troca = 10.02; fimMexer = SOBE;
     tl.to(s, { cy: v(m => -m.h * .7), duration: 1.6, ease: 'power1.in' }, 3.6)
       .fromTo(s, { fundo: 0 }, { fundo: 1, duration: .5, ease: 'none' }, 4.7)
       .set(s.A, { ver: 1 }, 4.1)
@@ -94,7 +94,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
     tl.to(s.B, { p: 1, duration: .25, ease: 'none' }, 8);
     sai('#t2', 9);
     tl.to(s.B, { w: v(m => m.W), y: v(m => m.y + m.H / 2), est: v(m => m.est), yaw: 0, pitch: 0, roll: 0, vivo: 0, duration: 1 }, 9)
-      .to(s.B, { p: 2, duration: .4, ease: 'none' }, 9.4)
+      .set(s.B, { p: 2 }, troca + .4)   // o ecrã bloqueado abre direto no CRM verdadeiro; a imagem igual só entra por trás, já tapada
       .to(s.B, { y: v(m => m.y + m.H / 2 - m.f), duration: FIM - SOBE, ease: 'none' }, SOBE);
   } else {
     troca = 5.7; fimMexer = 8.1;
@@ -118,7 +118,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
       .to('#t2', { y: v(m => -m.h), duration: FIM - SOBE, ease: 'none' }, SOBE + .25);
   }
   // o CRM em HTML entra por cima da imagem igual, já parada, e depois segue o aparelho para fora do ecrã
-  tl.fromTo(crm, { autoAlpha: 0 }, { autoAlpha: 1, duration: .2, ease: 'none', immediateRender: true }, troca);
+  tl.fromTo(crm, { autoAlpha: 0 }, { autoAlpha: 1, duration: tel ? .35 : .2, ease: 'none', immediateRender: true }, troca);
   if (!tel) tl.set(crm, { autoAlpha: 0 }, 9.95);
   tl.to({}, { duration: .01 }, FIM - .01);
 
@@ -127,8 +127,9 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
     const t = tl.time(), w = tel ? s.B.w : s.hs * AR;                 // de frente, o ecrã 3D é um retângulo: o CRM segue-o
     if (t >= troca) { const k = w / m.a; crm.style.transform = `translate(${(tel ? s.B.x : s.cx) - w / 2}px,${(tel ? s.B.y : s.cy) - m.b * k / 2}px) scale(${k})`; }
     if (t >= troca !== chegou) { chegou = t >= troca; if (chegou) explicar(mexeu ? demo.vista : 'demo', !mexeu || !tel); }
-    if (tel && (t < troca + .1 || t > fimMexer + .15)) $('#balao')?.classList.remove('visto');   // ao voltar para trás a etiqueta não fica esquecida
-    crm.inert = t < troca + .15 || t > fimMexer + .3; if (cena) cena.sujo = true;
+    if (tel && (t < troca || t > fimMexer + .15)) $('#balao')?.classList.remove('visto');   // ao voltar para trás a etiqueta não fica esquecida
+    else if (tel && !mexeu) $('#balao')?.classList.add('visto');
+    crm.inert = t < troca + (tel ? .35 : .15) || t > fimMexer + .3; if (cena) cena.sujo = true;
   }
   estado();
 
@@ -167,6 +168,7 @@ $('#nav details')?.addEventListener('click', e => { if (e.target.closest('a')) e
 // Balão que explica cada área do CRM: ao lado do portátil; no telemóvel aparece por cima do menu e desaparece sozinho
 const AREAS = {
   demo: ['Demo CRM', 'It has everything we can put in yours. Click around.'],
+  demoTel: ['Go ahead', 'Tap and try it.'],
   assistente: ['Home', 'Ask a question as you would ask a person. The CRM looks through your data and answers.'],
   leads: ['Leads', 'Every new enquiry in one place, from Idealista, your website or Instagram. See who’s waiting and for how long.'],
   contactos: ['Contacts', 'Buyers and owners, with what each one wants, their budget and how warm they are.'],
@@ -187,15 +189,15 @@ const AREAS = {
 const balao = $('#balao'); let relogioB;   // ao chegar diz que é uma demonstração; depois do primeiro clique explica cada área
 const explicar = (v, mostra = true) => {
   if (!balao || !AREAS[v]) return;
-  const b = document.createElement('b'), p = document.createElement('span'); [b.textContent, p.textContent] = AREAS[v]; if (innerWidth < 860) p.textContent = p.textContent.split('. ')[v === 'demo' ? 1 : 0].replace(/\.?$/, '.'); balao.replaceChildren(b, p);
+  const b = document.createElement('b'), p = document.createElement('span'); const tel = innerWidth < 860; [b.textContent, p.textContent] = AREAS[tel && v === 'demo' ? 'demoTel' : v]; if (tel) p.textContent = p.textContent.split('. ')[0].replace(/\.?$/, '.'); balao.replaceChildren(b, p);
   const item = crm.querySelector(`.mx-menu [data-v="${{ imovel: 'imoveis', cliente: 'contactos' }[v] || v}"]`), pal = palco.getBoundingClientRect(), r = item?.getBoundingClientRect();
   if (r?.height) { const meio = r.top + r.height / 2 - pal.top, alt = balao.offsetHeight, topo = Math.max(92, Math.min(palco.clientHeight - alt - 20, meio - 34)); balao.style.setProperty('--y', topo + 'px'); balao.style.setProperty('--seta', Math.max(18, Math.min(alt - 18, meio - topo)) + 'px'); }
   else balao.style.setProperty('--y', '36%');
-  balao.classList.toggle('demo', v === 'demo'); palco.classList.toggle('fora-pipeline', v !== 'pipeline'); clearTimeout(relogioB); balao.classList.toggle('visto', mostra); if (innerWidth < 860) relogioB = setTimeout(() => balao.classList.remove('visto'), v === 'demo' ? 2800 : 4200);
+  balao.classList.toggle('demo', v === 'demo'); palco.classList.toggle('fora-pipeline', v !== 'pipeline'); clearTimeout(relogioB); balao.classList.toggle('visto', mostra); if (tel && v !== 'demo') relogioB = setTimeout(() => balao.classList.remove('visto'), 4200);   // o convite fica até a pessoa tocar no CRM
   if (mostra && !matchMedia('(prefers-reduced-motion: reduce)').matches) balao.animate([{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
 };
 explicar('demo', false);
-crm.addEventListener('click', () => { if (innerWidth < 860) balao?.classList.remove('visto'); }, true);   // no telemóvel não pode tapar os botões
+crm.addEventListener('click', () => { if (innerWidth < 860) { mexeu = true; balao?.classList.remove('visto'); } }, true);   // no telemóvel não pode tapar os botões
 crm.addEventListener('crm:vista', e => { mexeu = true; explicar(e.detail); });
 balao?.addEventListener('click', () => balao.classList.remove('visto'));
 

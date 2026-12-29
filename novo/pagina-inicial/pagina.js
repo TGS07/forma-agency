@@ -24,17 +24,6 @@ document.querySelectorAll('a.bt,.falar').forEach(b => { const t = b.textContent.
 // Integrações: a fita repete-se para nunca acabar; com o movimento desligado fica parada
 const fita = document.querySelector('.fita ul'); if (fita && matchMedia('(prefers-reduced-motion:no-preference)').matches) { for (let i = 0; i < 3; i++) { const c = fita.cloneNode(true); c.ariaHidden = 'true'; fita.parentNode.append(c); } fita.parentNode.classList.add('corre'); }
 
-// "Tim" da lead nova. Os navegadores só deixam tocar depois de a pessoa clicar ou tocar na página: antes disso fica calado e o sino toca-o
-const aviso = document.querySelector('#avisos>div'); if (aviso) {
-  let som; const tim = pedido => {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC || (!pedido && navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
-    som ||= new AC(); som.resume().then(() => { const t = som.currentTime + .02;
-      for (const [hz, em, vol, dura] of [[1318.5, 0, .11, .5], [1975.5, .11, .13, 1.1], [3951, .11, .025, .6]]) { const o = som.createOscillator(), g = som.createGain(); o.frequency.value = hz; g.gain.setValueAtTime(0, t + em); g.gain.linearRampToValueAtTime(vol, t + em + .008); g.gain.exponentialRampToValueAtTime(.0001, t + em + dura); o.connect(g).connect(som.destination); o.start(t + em); o.stop(t + em + dura); }
-      aviso.classList.remove('toca'); void aviso.offsetWidth; aviso.classList.add('toca'); }).catch(() => {});
-  };
-  aviso.addEventListener('animationstart', e => { if (e.target === aviso) tim(); }); aviso.addEventListener('click', () => tim(true));
-}
-
 // Barra do topo: clara quando o que está por baixo é claro
 const barra = document.querySelector('#barra'), raiz = document.documentElement, abre = document.querySelector('#abreMenu'), menu = document.querySelector('#menu'), final = document.querySelector('#final'), seccoes = [...document.querySelectorAll('main>section,#rodape')];
 const ligacoes = [...document.querySelectorAll('.direita nav a')], zonas = ligacoes.map(a => a.getAttribute('href')[0] === '#' ? document.querySelector(a.hash) : null);
