@@ -2,10 +2,10 @@
 import re,html
 from pathlib import Path
 H={
-'CRM à Medida e CRM Imobiliário | FORMA':'Real Estate CRM & Custom Software in Portugal | FORMA',
-'Criamos CRMs à medida para imobiliárias e outros negócios, com automações que respondem aos clientes por si. Lisboa e Cascais. Conversa gratuita.':'We build custom CRMs for real estate agencies and other businesses, with automations that reply to clients for you. Lisbon and Cascais. Free call.',
-'Contacto: Peça uma Conversa Gratuita | FORMA':'Contact FORMA: Book a Free Call | FORMA','Fale com a FORMA sobre o seu CRM, website ou automação. Respondemos em menos de 24 horas úteis.':'Talk to FORMA about your CRM, website or automation. We reply within one working day.',
-'Software à Medida para PMEs em Portugal | FORMA':'Custom Software for Businesses in Portugal | FORMA','Software, websites, automações e assistentes de IA à medida para clínicas, restaurantes, advogados, lojas e ginásios.':'Custom software, websites, automations and AI assistants for clinics, restaurants, law firms, shops and gyms.',
+'CRM à Medida para Imobiliárias e Empresas | FORMA':'Real Estate CRM & Custom Software in Portugal | FORMA',
+'CRM à medida que responde às leads em menos de 1 minuto, cruza imóveis com clientes e faz o seguimento por si. Lisboa e Cascais. Conversa gratuita.':'A custom CRM that replies to leads in under a minute, matches properties with clients and follows up for you. Lisbon and Cascais. Free call.',
+'Contacto: Conversa Gratuita sobre o Seu CRM | FORMA':'Contact: Book a Free 15-Minute Call | FORMA','Marque uma conversa gratuita de 15 minutos sobre o seu CRM, website ou automações. Respondemos em menos de 24 horas úteis, também por WhatsApp.':'Book a free 15-minute call about your CRM, website or automations. We reply within one working day, on WhatsApp too.',
+'Software à Medida para Empresas em Portugal | FORMA':'Custom Software for Businesses in Portugal | FORMA','Software, websites e automações à medida para clínicas, restaurantes, advogados, lojas e ginásios. Prazo e orçamento por escrito. Conversa gratuita.':'Custom software, websites and automations for clinics, restaurants, law firms, shops and gyms. Written quote and timeline. Free first call.',
 'FORMA, início':'FORMA, home','Principal':'Main','O CRM':'The CRM','Automações':'Automations','Clientes':'Clients','Equipa':'Team','Outros setores':'Other sectors','Marcar conversa':'Book a call','Marcar conversa gratuita':'Book a free call','Idioma':'Language','Abrir menu':'Open menu','Menu':'Menu','Início':'Home','Perguntas':'Questions','Contacto':'Contact',
 'Uma moradia com piscina ao pôr do sol que afinal está no FORMA CRM, aberto num portátil. Depois, dois telemóveis: a cliente recebe resposta às 23:14 e a consultora acorda com a visita marcada.':'A house with a pool at sunset that turns out to be inside FORMA CRM, open on a laptop. Then two phones: the client gets a reply at 23:14 and the agent wakes up to a booked viewing.',
 'Nova lead, já respondida':'New lead, already answered','Moradia T4, Cascais':'4-bed house, Cascais','CRM à medida para consultores e agências imobiliárias':'Custom CRM for real estate agents and agencies','Não se adapte.':'Don’t adapt.','Dê-lhe FORMA':'Give it FORMA',
@@ -127,9 +127,10 @@ def gerar(P,paginas,pt,en,V):
             if isinstance(o,list): return [v(x) for x in o]
             return html.unescape(tr(o)) if isinstance(o,str) else o
         s=json.dumps(v(json.loads(m[1])),ensure_ascii=False)
-        return '<script type="application/ld+json">'+s.replace('"url": "https://formaagency.pt/crm"','"url": "https://formaagency.pt/en/crm"').replace('"item": "https://formaagency.pt/contacto"','"item": "https://formaagency.pt/en/contact"').replace('"item": "https://formaagency.pt/privacidade"','"item": "https://formaagency.pt/en/privacy"').replace('"item": "https://formaagency.pt/solucoes"','"item": "https://formaagency.pt/en/solutions"')+'</script>'
+        return '<script type="application/ld+json">'+s.replace('"url": "https://formaagency.pt/crm"','"url": "https://formaagency.pt/en/crm"').replace('"url": "https://formaagency.pt/automacoes-imobiliarias"','"url": "https://formaagency.pt/en/crm"').replace('"item": "https://formaagency.pt/contacto"','"item": "https://formaagency.pt/en/contact"').replace('"item": "https://formaagency.pt/privacidade"','"item": "https://formaagency.pt/en/privacy"').replace('"item": "https://formaagency.pt/solucoes"','"item": "https://formaagency.pt/en/solutions"')+'</script>'
     for n,x in paginas.items():
         x=re.sub(r'<!-- (?:POR PREENCHER|CÓPIA).*?-->','',x)
+        x=re.sub(r'(?:<a href="(?:crm-imobiliario|crm-consultores-imobiliarios|automacoes-imobiliarias)\.html">[^<]*</a>)+','<a href="../../crm.html">Ver o CRM</a>',x)   # as três só existem em português: em inglês fica a página do CRM
         partes=re.split(r'(<script.*?</script>|<style.*?</style>|<!--.*?-->|<[^>]+>)',x,flags=re.S); s=''
         for p in partes:
             if p.startswith('<script type="application/ld+json">'): s+=re.sub(r'<script type="application/ld\+json">(.*?)</script>',ld,p,flags=re.S)

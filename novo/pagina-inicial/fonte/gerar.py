@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Gera contacto.html e solucoes.html (português) e a pasta en/ (inglês) a partir de index.html, contacto.html e textos de i18n/.
+"""Gera contacto.html, solucoes.html e as páginas de pesquisa (crm-imobiliario, crm-consultores-imobiliarios, automacoes-imobiliarias) em português e a pasta en/ (inglês) a partir de index.html, contacto.html e textos de i18n/.
 Correr sempre que mudar index.html ou os ficheiros desta pasta: python3 fonte/gerar.py"""
-import json,re,sys
+import html,json,re,sys
 from pathlib import Path
 F=Path(__file__).parent; P=F.parent; R=P.parent.parent
 pt=json.loads((R/'i18n/pt.json').read_text()); en=json.loads((R/'i18n/en.json').read_text()); t=lambda k:pt['solucoes.'+k]
@@ -70,28 +70,44 @@ def solucoes():
   <a class="bt" href="contacto.html">Marcar conversa gratuita</a>
 </section>'''
 
-def pagina(nome,titulo,desc,corpo,scripts,frase_og):
+EN={'contacto':'contact','solucoes':'solutions','privacidade':'privacy'}   # o que não está aqui só existe em português
+
+def pagina(nome,titulo,desc,corpo,scripts,frase_og,servico=None,guia=False):
     h=inicio; url='https://formaagency.pt/'+nome
     cab=h[:h.index('<script type="application/ld+json">')]; velho=re.search('<title>(.*?)</title>',h)[1]; vd=re.search('name="description" content="(.*?)"',h)[1]
-    cab=cab.replace(velho,titulo).replace(vd,desc).replace('content="https://formaagency.pt/"',f'content="{url}"').replace('hreflang="en" href="https://formaagency.pt/en/"',f'hreflang="en" href="https://formaagency.pt/en/{dict(privacidade="privacy",contacto="contact",solucoes="solutions")[nome]}"')
+    cab=cab.replace(velho,titulo).replace(vd,desc).replace('content="https://formaagency.pt/"',f'content="{url}"')
+    if nome in EN: cab=cab.replace('hreflang="en" href="https://formaagency.pt/en/"',f'hreflang="en" href="https://formaagency.pt/en/{EN[nome]}"')
+    else: cab=re.sub(r'<link rel="alternate" hreflang[^>]*>\n|<meta property="og:locale:alternate"[^>]*>\n','',cab)
     cab=re.sub(r'(rel="(?:canonical|alternate)"[^>]*href=")https://formaagency.pt/"',rf'\1{url}"',cab)
     ld=json.dumps({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"FORMA","item":"https://formaagency.pt/"},{"@type":"ListItem","position":2,"name":frase_og,"item":url}]},ensure_ascii=False)
+    lds=[ld]
+    if servico: lds.append(json.dumps({"@context":"https://schema.org","@type":"Service","name":servico,"serviceType":servico,"description":desc,"url":url,"provider":{"@type":"ProfessionalService","@id":"https://formaagency.pt/#org","name":"FORMA.","url":"https://formaagency.pt/"},"areaServed":["Lisboa","Cascais","Oeiras","Sintra","Portugal"]},ensure_ascii=False))
+    if guia:   # as perguntas para o Google saem do próprio texto da página, para nunca dizerem coisas diferentes
+        limpo=lambda x:html.unescape(re.sub(r'<[^>]+>','',x)).strip()
+        qs=re.findall(r'<details[^>]*><summary><h3>(.*?)</h3></summary><p>(.*?)</p></details>',corpo,re.S); assert qs,nome
+        lds.append(json.dumps({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":limpo(q),"acceptedAnswer":{"@type":"Answer","text":limpo(r)}} for q,r in qs]},ensure_ascii=False))
     tipos=h[h.index('<link rel="icon"'):h.index('</head>')]; tipos=re.sub(r'<link rel="preload" as="image"[^>]*>\n','',tipos); tipos=re.sub(r'<script src="abertura.*?</script>\n','',tipos); tipos=re.sub(r'<script>if\(matchMedia.*?</script>\n','<script>if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("anima")</script>\n',tipos).replace(f'<link rel="stylesheet" href="seccoes.css?v={V}">',f'<link rel="stylesheet" href="seccoes.css?v={V}">\n<link rel="stylesheet" href="paginas.css?v={V}">')
     barra=h[h.index('<header id="barra">'):h.index('<main>')]; pe=h[h.index('<footer id="rodape">'):h.index('<script src="simulador')]
     fora=lambda x:re.sub(r'href="#(\w+)"',lambda m:'href="index.html"' if m[1]=='topo' else f'href="index.html#{m[1]}"',x)
     barra,pe=fora(barra).replace('<a href="./" lang="pt"',f'<a href="{nome}.html" lang="pt"'),fora(pe)
     if nome=='contacto': pe='<div id="rodape" hidden></div>\n'+pe[pe.index('<div id="cookies"'):]
-    en_={'contacto':'contact.html','solucoes':'solutions.html','privacidade':'privacy.html'}[nome]
+    if guia: tipos=tipos.replace(f'<link rel="stylesheet" href="paginas.css?v={V}">',f'<link rel="stylesheet" href="paginas.css?v={V}">\n<link rel="stylesheet" href="guias.css?v={V}">')
+    en_=EN.get(nome,'index')+'.html'
     barra=barra.replace('en/index.html','en/'+en_); pe=pe.replace('en/index.html','en/'+en_)
     if nome=='solucoes': barra=barra.replace('<a href="solucoes.html">Outros setores</a></nav>\n    <a class="falar"','<a href="solucoes.html" aria-current="page">Outros setores</a></nav>\n    <a class="falar"')
     js=''.join(f'<script src="{s}"></script>\n' for s in scripts)
-    return f'<!-- GERADO por fonte/gerar.py: mudar lá, não aqui -->\n'.join(['<!DOCTYPE html>\n',cab.replace('<!DOCTYPE html>\n','')])+f'<script type="application/ld+json">{ld}</script>\n{tipos}</head>\n<body>\n{barra}<main>\n{corpo}\n</main>\n\n{pe}{js}</body>\n</html>\n'
+    return f'<!-- GERADO por fonte/gerar.py: mudar lá, não aqui -->\n'.join(['<!DOCTYPE html>\n',cab.replace('<!DOCTYPE html>\n','')])+''.join(f'<script type="application/ld+json">{x}</script>\n' for x in lds)+f'{tipos}</head>\n<body>\n{barra}<main{" class=guia" if guia else ""}>\n{corpo}\n</main>\n\n{pe}{js}</body>\n</html>\n'
 
 paginas={
- 'contacto':pagina('contacto','Contacto: Peça uma Conversa Gratuita | FORMA','Fale com a FORMA sobre o seu CRM, website ou automação. Respondemos em menos de 24 horas úteis.',(F/'contacto.html').read_text().strip(),[f'contacto.js?v={V}',f'pagina.js?v={V}'],'Contacto'),
- 'solucoes':pagina('solucoes','Software à Medida para PMEs em Portugal | FORMA','Software, websites, automações e assistentes de IA à medida para clínicas, restaurantes, advogados, lojas e ginásios.',solucoes(),[f'telas.js?v={V}',f'solucoes.js?v={V}',f'pagina.js?v={V}'],'Outros setores'),
+ 'contacto':pagina('contacto','Contacto: Conversa Gratuita sobre o Seu CRM | FORMA','Marque uma conversa gratuita de 15 minutos sobre o seu CRM, website ou automações. Respondemos em menos de 24 horas úteis, também por WhatsApp.',(F/'contacto.html').read_text().strip(),[f'contacto.js?v={V}',f'pagina.js?v={V}'],'Contacto'),
+ 'solucoes':pagina('solucoes','Software à Medida para Empresas em Portugal | FORMA','Software, websites e automações à medida para clínicas, restaurantes, advogados, lojas e ginásios. Prazo e orçamento por escrito. Conversa gratuita.',solucoes(),[f'telas.js?v={V}',f'solucoes.js?v={V}',f'pagina.js?v={V}'],'Outros setores'),
  'privacidade':pagina('privacidade','Política de Privacidade | FORMA','Que dados a FORMA recolhe neste site, para que servem e como os pode pedir, corrigir ou apagar.',(F/'privacidade.html').read_text().strip(),[f'pagina.js?v={V}'],'Política de privacidade')}
-for n,x in paginas.items(): (P/f'{n}.html').write_text(x)
+guia=lambda nome,titulo,desc,curto,servico=None:pagina(nome,titulo,desc,(F/f'{nome}.html').read_text().strip(),[f'guias.js?v={V}',f'pagina.js?v={V}'],curto,servico,True)
+guias={
+ 'crm-imobiliario':guia('crm-imobiliario','CRM Imobiliário: O Que É e Como Escolher | FORMA','O que faz um CRM imobiliário, quando deixa de chegar o Excel e cinco perguntas para escolher o certo para a sua agência.','CRM imobiliário'),
+ 'crm-consultores-imobiliarios':guia('crm-consultores-imobiliarios','CRM para Consultores Imobiliários | FORMA','Um CRM feito para si: responde às leads enquanto está numa visita, cruza imóveis com compradores e lembra-o a quem ligar. Conversa gratuita.','CRM para consultores imobiliários','CRM para consultores imobiliários'),
+ 'automacoes-imobiliarias':guia('automacoes-imobiliarias','Automações para Imobiliárias: Leads e Visitas | FORMA','Automações para imobiliárias: resposta a leads em menos de 1 minuto, lembretes de visita, seguimento e relatórios ao proprietário. Veja exemplos.','Automações para imobiliárias','Automações para imobiliárias')}
+for n,x in {**paginas,**guias}.items(): (P/f'{n}.html').write_text(x)
 if (F/'ingles.py').exists():
     sys.path.insert(0,str(F)); import ingles; ingles.gerar(P,{'index':inicio,**paginas},pt,en,V)
-print('feito: contacto.html, solucoes.html')
+print('feito: contacto.html, solucoes.html, '+', '.join(f'{n}.html' for n in guias))

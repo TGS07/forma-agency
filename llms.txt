@@ -15,7 +15,10 @@
 ## Páginas
 - [CRM à medida](https://formaagency.pt/)
 - [CRM imobiliário à medida](https://formaagency.pt/crm)
-- [CRM para consultores imobiliários](https://formaagency.pt/consultores/)
+- [CRM imobiliário: o que é e como escolher](https://formaagency.pt/crm-imobiliario)
+- [CRM para consultores imobiliários](https://formaagency.pt/crm-consultores-imobiliarios)
+- [Automações para imobiliárias](https://formaagency.pt/automacoes-imobiliarias)
+- [Vídeo do CRM para consultores](https://formaagency.pt/consultores/)
 - [Software e websites para outros setores](https://formaagency.pt/solucoes)
 - [Contacto](https://formaagency.pt/contacto)
 - [English version](https://formaagency.pt/en/)
