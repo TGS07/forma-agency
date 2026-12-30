@@ -40,9 +40,13 @@ const PAGES = [
   { src: 'solucoes', pt: 'solucoes.html', en: 'solutions.html', novo: true },
   { src: 'contacto', pt: 'contacto.html', en: 'contact.html', novo: true },
   { src: 'privacidade', pt: 'privacidade.html', en: 'privacy.html', novo: true },
+  // search pages, Portuguese only for now: no `en` means no English file, no hreflang and no English sitemap entry
+  { src: 'crm-imobiliario', pt: 'crm-imobiliario.html', novo: true },
+  { src: 'crm-consultores-imobiliarios', pt: 'crm-consultores-imobiliarios.html', novo: true },
+  { src: 'automacoes-imobiliarias', pt: 'automacoes-imobiliarias.html', novo: true },
   { src: 'ai-chat',  pt: 'ai-chat.html',  en: 'ai-chat.html' },
 ];
-const EN_NAME = Object.fromEntries(PAGES.map(p => [p.pt, p.en]));
+const EN_NAME = Object.fromEntries(PAGES.filter(p => p.en).map(p => [p.pt, p.en]));
 EN_NAME['imoflow.html'] = 'crm.html';   // old URL, now a redirect in Portuguese
 
 const COPY = {
@@ -160,6 +164,7 @@ function minify(html) {
 let n = 0;
 for (const lang of ['pt', 'en']) {
   for (const page of PAGES) {
+    if (!page[lang]) continue;
     const file = join(ROOT, lang === 'pt' ? '' : 'en', lang === 'pt' ? page.pt : page.en);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, page.novo ? montar(ROOT, lang, page) : minify(render(lang, page)));
@@ -171,12 +176,12 @@ for (const lang of ['pt', 'en']) {
 const loc = (l, p) => limpa(`${SITE_URL}/${url(l, p)}`), hoje = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${PAGES.filter(p => p.src !== 'ai-chat').flatMap(p => ['pt', 'en'].map(l => `  <url>
+${PAGES.filter(p => p.src !== 'ai-chat').flatMap(p => ['pt', 'en'].filter(l => p[l]).map(l => `  <url>
     <loc>${loc(l, p)}</loc>
-    <lastmod>${hoje}</lastmod>
+    <lastmod>${hoje}</lastmod>${!p.en ? '' : `
     <xhtml:link rel="alternate" hreflang="pt" href="${loc('pt', p)}"/>
     <xhtml:link rel="alternate" hreflang="en" href="${loc('en', p)}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${loc('pt', p)}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${loc('pt', p)}"/>`}
   </url>`)).join('\n')}
   <url>
     <loc>${SITE_URL}/consultores/</loc>
