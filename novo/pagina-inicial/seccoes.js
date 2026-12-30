@@ -144,15 +144,16 @@ const CENAS = [['#final', frase], ['#anuncio', anuncio], ['#automacoes', crm], [
 CENAS.push({ el: tapete.el, f: tapete, p: null, solta: true });
 // longe do ecrã, uma secção não precisa de camadas próprias na placa gráfica (.longe, no CSS): só as de perto as têm
 const perto = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('longe', !e.isIntersecting)), { rootMargin: '70% 0px' }); CENAS.forEach(c => perto.observe(c.el));
+const vivo = window.DEDO;   // no iPhone, a posição do scroll calculada pelo dedo (dedo.js)
 let ligado = false, quadro = 0, antes = 0, refaz = true, lugar = null;
 const passo = agora => {
   quadro = 0; if (!ligado) return; let mexe = false; const dt = Math.min(64, agora - antes || 16), suave = dedo ? 1 : 1 - Math.exp(-dt / 30), tudo = refaz; antes = agora; refaz = false;
   // as posições das secções só mudam quando a página muda de tamanho: ficam guardadas, e o scroll não obriga o browser a medir
-  const y = scrollY; if (!lugar) lugar = CENAS.map(c => { const r = c.el.getBoundingClientRect(); return { top: r.top + y, height: r.height }; });
+  const y = vivo ? vivo.y() : scrollY; if (!lugar) lugar = CENAS.map(c => { const r = c.el.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
   const rs = lugar.map(r => ({ top: r.top - y, bottom: r.top - y + r.height, height: r.height }));
   for (const [i, c] of CENAS.entries()) {
     const r = rs[i], livre = r.height - H; if (r.bottom < -H * .5 || r.top > H * 1.5) { if (c.p !== null) { const f = r.top > 0 ? 0 : 1; if (c.p !== f) c.f(c.p = f); } continue; }
-    const alvo = c.solta ? lim((H - r.top) / (r.height + H)) : c.el.id === 'automacoes' && getComputedStyle(c.el.firstElementChild).position !== 'sticky' ? lim((H * .8 - $('.escolhas').getBoundingClientRect().top) / (H * .9)) : lim(-r.top / livre);
+    const alvo = c.solta ? lim((H - r.top) / (r.height + H)) : c.el.id === 'automacoes' && getComputedStyle(c.el.firstElementChild).position !== 'sticky' ? lim((H * .8 - $('.escolhas').getBoundingClientRect().top - scrollY + y) / (H * .9)) : lim(-r.top / livre);
     const p = c.p === null || Math.abs(alvo - c.p) < .0004 ? alvo : c.p + (alvo - c.p) * suave; if (p !== alvo) mexe = true; if (p !== c.p || tudo) c.f(c.p = p);
   }
   document.dispatchEvent(new Event('cenas')); if (mexe) pedir();
@@ -169,7 +170,7 @@ const estado = () => {
 const regua = Object.assign(document.createElement('div'), { style: 'position:fixed;top:0;height:100svh;visibility:hidden;pointer-events:none' }); document.body.append(regua);
 const medir = () => { const w = raiz.clientWidth, h = regua.offsetHeight || innerHeight; if (w === W && h === H && !refaz) return; W = w; H = h; refaz = true; pedir(); };   // a barra do browser a aparecer não muda nada disto
 fecho.parar(); medir(); estado(); new MutationObserver(estado).observe(raiz, { attributes: true, attributeFilter: ['class'] });
-addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', medir);
+addEventListener('scroll', () => { if (!vivo?.vivo) pedir(); }, { passive: true }); addEventListener('resize', medir); vivo?.ouvir(t => { cancelAnimationFrame(quadro); passo(t); });
 const mudou = new ResizeObserver(() => { lugar = null; medidas++; pedir(); }); mudou.observe(document.body); document.querySelectorAll('main>section').forEach(s => mudou.observe(s));
 // ligações para secções presas: param onde o conteúdo já está à vista
 addEventListener('click', e => {

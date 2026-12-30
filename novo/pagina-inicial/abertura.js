@@ -17,5 +17,6 @@ const pronto = new Promise(ok => { document.addEventListener('cena-pronta', ok, 
 const visivel = () => new Promise(ok => { const v = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', v); ok(); } }; document.addEventListener('visibilitychange', v); v(); });
 const dormir = ms => new Promise(ok => setTimeout(ok, ms));
 ABERTURA.entra = pronto.then(async () => { await visivel(); feito = 1; await dormir(620); feito = 2; mostra(1); raiz.classList.replace('espera', 'chegou'); await dormir(450); setTimeout(() => { document.querySelector('#carrega')?.remove(); raiz.classList.remove('chegou'); }, 700); });
-document.addEventListener('touchmove', e => { if (raiz.classList.contains('espera')) e.preventDefault(); }, { passive: false });
+const trava = e => { if (raiz.classList.contains('espera')) e.preventDefault(); }; document.addEventListener('touchmove', trava, { passive: false });
+ABERTURA.entra.then(() => document.removeEventListener('touchmove', trava));   // só durante o carregamento
 })();

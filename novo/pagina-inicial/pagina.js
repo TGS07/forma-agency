@@ -30,7 +30,7 @@ const ligacoes = [...document.querySelectorAll('.direita nav a')], zonas = ligac
 // as posições ficam guardadas e só se medem outra vez quando a página muda de tamanho
 let pedido = 0, lugar = null; const onde = s => { let r = lugar.get(s); if (!r) { const q = s.getBoundingClientRect(); lugar.set(s, r = { top: q.top + scrollY, bottom: q.bottom + scrollY }); } return r; };
 const ver = () => {
-  lugar ||= new Map(); const y = scrollY, topo = s => onde(s).top - y;
+  lugar ||= new Map(); const y = window.DEDO ? DEDO.y() : scrollY, topo = s => onde(s).top - y;
   pedido = 0; const anima = raiz.classList.contains('anima') && !!final, sob = seccoes.findLast(s => topo(s) < 40) || seccoes[0], claro = sob.hasAttribute('data-claro');
   barra.classList.toggle('clara', claro); barra.classList.toggle('andou', anima ? sob.id === 'topo' && topo(final) < innerHeight || topo(seccoes.at(-1)) < innerHeight - 60 : y > 60);
   const i = zonas.findLastIndex((z, k) => k && z && topo(z) < innerHeight * .4);

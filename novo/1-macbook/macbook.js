@@ -61,7 +61,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
 
   const tl = gsap.timeline({
     defaults: { ease: 'sine.inOut' },
-    scrollTrigger: { trigger: '#topo', start: 'top top', end: 'bottom bottom', scrub: dedo ? true : .15, invalidateOnRefresh: true, onRefreshInit: medir, onUpdate: () => { if (dedo) { rolou = performance.now(); passo(gsap.ticker.time, true); } } },
+    scrollTrigger: { trigger: '#topo', start: 'top top', end: 'bottom bottom', scrub: dedo ? true : .15, invalidateOnRefresh: true, onRefreshInit: medir, onUpdate: st => { if (dedo) seguir(st); } },
     onUpdate: estado,
   });
   const entra = (q, t) => tl.fromTo(q, { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: .7, ease: 'power2.out' }, t);
@@ -151,6 +151,13 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
     if (lenta < 0 || baixa) return;
     if (lenta && x > lenta * .9) { nit--; lenta = -1; baixa = true; } else if (x > 21 && nit < 2) { lenta = x; nit++; baixa = true; } else lenta = 0;
   };
+  // com o dedo: a linha de tempo vai logo para onde o dedo já está (dedo.js), e desenha-se uma vez
+  function seguir(st) {
+    if (morto) return; rolou = performance.now();
+    if (window.DEDO?.ativo && st.end > st.start) st.animation.progress(Math.min(1, Math.max(0, (DEDO.y() - st.start) / (st.end - st.start))));
+    passo(gsap.ticker.time, true);
+  }
+  if (dedo) window.DEDO?.ouvir(() => { if (!morto) seguir(tl.scrollTrigger); });
   function passo(seg, veio) {
     const agora = performance.now(), scroll = veio === true;           // o relógio do GSAP também passa aqui um segundo valor (um número): só o scroll manda true
     if (cena && !dorme) {
