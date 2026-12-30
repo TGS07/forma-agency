@@ -26,14 +26,33 @@
 #anuncio .fixo{padding:clamp(72px,12vh,130px) var(--lado);display:grid;justify-items:center;gap:36px}
 #anuncio h2{font-size:clamp(32px,4vw,64px);line-height:1;letter-spacing:-.04em;text-align:center}
 #luz{display:none}
-.tela{position:relative;width:min(100%,45vh);aspect-ratio:9/16;border-radius:clamp(22px,2.2vw,34px);overflow:hidden;background:#0a0a0a;box-shadow:0 0 0 1px #fffaf233,0 50px 110px -30px #000000b3}
+.tela{display:block;position:relative;width:min(100%,calc((100vh - 260px)*1.7778));min-width:min(100%,280px);aspect-ratio:16/9;margin-bottom:76px;--pe:var(--claro);--pilula:#fffaf21f}
+.palco{position:absolute;inset:0}
+.ecra{position:absolute;inset:0;border-radius:clamp(14px,1.8vw,28px);overflow:hidden;background:#0a0a0a;box-shadow:0 0 0 1px #fffaf233,0 50px 110px -30px #000000b3}
 .tela video{display:block;width:100%;height:100%;object-fit:cover;cursor:pointer}
-.tela video::cue{font:500 17px/1.35 Geist,sans-serif;background:#0e0e0ccc;color:#fffaf2}
+.tela video::cue{font:500 17px/1.35 Geist,sans-serif;background:#0e0e0c;color:#fffaf2}
 .tela button{border:0;cursor:pointer;color:inherit;font:inherit}
-.ver{position:absolute;left:50%;bottom:28px;translate:-50% 0;display:flex;align-items:center;gap:12px;height:54px;padding:0 26px 0 22px;border-radius:99px;background:var(--creme);color:var(--preto)!important;font-size:17px!important;font-weight:500!important;white-space:nowrap;box-shadow:0 14px 34px -10px #000000a6;transition:scale .2s}
-.ver:active{scale:.97}.aberto .ver{display:none}
-.comandos{position:absolute;left:12px;right:12px;bottom:12px;display:none;align-items:center;gap:4px;height:52px;padding:0 6px;border-radius:99px;background:#0e0e0cd9;color:var(--claro);opacity:0;transition:opacity .3s}
-.aberto .comandos{display:flex}:is(.mexe,.parado) .comandos{opacity:1}
+/* o que comanda o vídeo vive por baixo dele, para nunca tapar a imagem */
+.pe{position:absolute;left:0;right:0;top:calc(100% + 18px);display:flex;align-items:center;justify-content:center;gap:10px;color:var(--pe)}
+.ver{display:flex;align-items:center;gap:12px;height:54px;padding:0 26px 0 22px;border-radius:99px;background:var(--creme);color:var(--preto)!important;font-size:17px!important;font-weight:500!important;white-space:nowrap;transition:scale .2s}
+:is(.ver,.alargar,.fechar):active{scale:.97}.aberto .ver{display:none}
+.alargar,.fechar{flex:none;display:grid;place-items:center;width:54px;height:54px;padding:0;border-radius:50%;background:var(--pilula);transition:scale .2s}
+.fechar{display:none}
+.comandos{display:none;flex:1;min-width:0;max-width:760px;align-items:center;gap:4px;height:54px;padding:0 6px;border-radius:99px;background:var(--pilula)}
+.aberto .comandos{display:flex}:lang(pt) .leg{display:none!important}
+.pista{flex:1;min-width:0;display:flex}
+#anuncio[data-claro] .tela{--pe:var(--preto);--pilula:#0e0e0c1a}#anuncio[data-claro] .ver{background:var(--preto);color:var(--claro)!important}
+/* ecrã inteiro: os comandos passam para cima do vídeo e escondem-se sozinhos; com o telemóvel ao alto, o vídeo deita-se */
+.tela.cheio{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none;max-height:none;margin:0!important;padding:0;border:0;aspect-ratio:auto;transform:none!important;background:#000;color:var(--claro);overflow:hidden;container-type:size;touch-action:none;overscroll-behavior:none;--pe:var(--claro)}
+.cheio::backdrop{background:#000}
+.cheio .ecra{border-radius:0;box-shadow:none;background:#000}.cheio video{object-fit:contain}
+.cheio .pe{opacity:0!important;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:auto;bottom:max(14px,env(safe-area-inset-bottom));pointer-events:none;transition:opacity .3s}
+.cheio .comandos{background:#0e0e0ce0}.cheio .alargar{display:none}
+.cheio .fechar{display:grid;position:absolute;top:max(14px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:48px;height:48px;background:#0e0e0ce0;opacity:0;pointer-events:none;transition:opacity .3s}
+.cheio:is(.mexe,.parado) :is(.pe,.fechar){opacity:1!important;pointer-events:auto}
+.cheio:is(.mexe,.parado) video::-webkit-media-text-track-container{transform:translateY(-62px)}
+@media(max-width:767px){.tela video::cue{font-size:14px}.tela.cheio video::cue{font-size:19px}}
+@media(max-width:767px) and (orientation:portrait){.cheio .palco{inset:auto;left:50%;top:50%;width:100cqh;height:100cqw;transform:translate(-50%,-50%) rotate(90deg)}.cheio .pista{touch-action:none}.cheio .andar{pointer-events:none}.cheio .pe{left:22px;right:22px}.cheio .fechar{right:22px}}
 .comandos button{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:none}
 .comandos .leg{font-size:13px;font-weight:600;letter-spacing:.04em;opacity:.65}.comandos .leg[aria-pressed=true]{opacity:1;color:#d9a77f}
 .p2,.parado .p1,.corte,.mudo .ondas{display:none}.parado .p2,.mudo .corte{display:block}
@@ -45,10 +64,10 @@
 #anuncio :is(button,input):focus-visible{outline:3px solid var(--cobre);outline-offset:2px}
 .anima #anuncio .fixo{display:block;padding:0}
 .anima #luz{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-mask-image:radial-gradient(ellipse 58% 78% at 50% 52%,#000 18%,#0000);mask-image:radial-gradient(ellipse 58% 78% at 50% 52%,#000 18%,#0000)}
-.anima .tela{position:absolute;left:0;top:0;will-change:transform}
-.anima #anuncio h2{position:absolute;inset:0;text-align:left;font-size:min(5vw,12vh)}@media(min-width:768px){.anima #anuncio .esq{text-align:right}}
+.anima .tela{position:absolute;left:0;top:0;min-width:0;margin:0;will-change:transform}.anima .pe{will-change:opacity}
+.anima #anuncio h2{position:absolute;inset:0;text-align:left;font-size:min(5.6vw,13vh)}@media(min-width:768px){.anima #anuncio .esq{text-align:right}}
 .anima #anuncio h2 span{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
-@media(max-width:767px){#anuncio{--a:250}.anima #anuncio h2{inset:96px 20px auto;text-align:center;font-size:min(10vw,48px)}.anima #anuncio h2 span{position:static;display:block;text-align:center}#anuncio br{display:none}}
+@media(max-width:767px){#anuncio{--a:250}.anima #anuncio h2{inset:0 20px auto;text-align:center;font-size:min(10.6vw,56px);will-change:transform}.anima #anuncio h2 span{position:static;display:block;text-align:center}#anuncio br{display:none}}
 
 /* 2. o CRM em camadas */
 #automacoes{--a:300;background:var(--areia);--u:min(1vw,1.52svh)}html:not(.anima) :is(#explica,#anuncio br){display:none}html:not(.anima) #metodo .fixo::after{background:linear-gradient(#0e0e0cb3,#0e0e0c80 40%,#0e0e0cd9)}html:not(.anima) #final .ou{font-size:.4em}

@@ -23,15 +23,17 @@ const frase = (() => {
     const e = seg(p, .72, .82); fim.style.opacity = e; fim.style.transform = `scale(${mix(.86, 1, e)})`;
   };
 })();
-// Anúncio: chega pequeno e deitado, endireita-se, cresce e empurra as palavras para os lados; no fim o fundo clareia
+// Anúncio: chega pequeno e inclinado, endireita-se e cresce até encher o ecrã; no fim o fundo clareia.
+// No telemóvel o vídeo ocupa a largura toda e o título fica por cima; no computador as palavras saem para os lados
 const anuncio = (() => {
-  const s = $('#anuncio'), fixo = s.firstElementChild, tela = s.querySelector('.tela'), [e1, e2] = s.querySelectorAll('h2 span'), t = s.querySelector('h2'), luz = $('#luz');
+  const s = $('#anuncio'), fixo = s.firstElementChild, tela = s.querySelector('.tela'), pe = s.querySelector('.pe'), [e1, e2] = s.querySelectorAll('h2 span'), t = s.querySelector('h2'), luz = $('#luz');
   return p => {
-    const tel = W < 768, w = tel ? Math.min(W - 20, (H - 76) * .5625) : Math.min((H - 112) * .5625, W * .36), alto = w / .5625, g = seg(p, .03, .46), a = seg(p, 0, .36), k = mix(tel ? .58 : .42, 1, g), meio = tel ? 66 + alto / 2 : 84 + alto / 2;
+    const tel = W < 768, w = tel ? W - 24 : Math.min((H - (H < 500 ? 144 : 190)) * 16 / 9, W * .9), alto = w * .5625, g = seg(p, .03, .46), a = seg(p, 0, .36), k = mix(tel ? .74 : .34, 1, g), meio = tel ? H * .53 : Math.max((H < 500 ? 60 : 88) + alto / 2, H * .5 - 36);
     tela.style.width = w + 'px';
-    tela.style.transform = `translate(${W / 2 - w / 2}px,${mix(H * (tel ? .64 : .56), meio, g) - alto / 2}px) perspective(1400px) rotateX(${mix(46, 0, a)}deg) rotateZ(${mix(-13, 0, a)}deg) scale(${k})`;
-    if (tel) { const x = seg(p, .1, .3); t.style.opacity = 1 - x; t.style.transform = `translateY(${-x * 40}px)`; }
-    else { const x = w * k / 2 + mix(W * .035, W * .03, g); t.style.opacity = 1; t.style.transform = ''; e1.style.transform = `translate(${W / 2 - x}px,${H / 2}px) translate(-100%,-50%)`; e2.style.transform = `translate(${W / 2 + x}px,${H / 2}px) translateY(-50%)`; }
+    tela.style.transform = `translate(${W / 2 - w / 2}px,${mix(H * (tel ? .62 : .54), meio, g) - alto / 2}px) perspective(1400px) rotateX(${mix(46, 0, a)}deg) rotateZ(${mix(-13, 0, a)}deg) scale(${k})`;
+    const v = seg(p, .34, .46); pe.style.opacity = v; pe.style.visibility = v > .01 ? '' : 'hidden';
+    if (tel) { t.style.opacity = 1; t.style.transform = `translateY(${meio - alto / 2 - 36}px) translateY(-100%)`; }
+    else { const x = w * k / 2 + W * mix(.03, .05, g); t.style.opacity = 1 - seg(p, .17, .33); t.style.transform = ''; e1.style.transform = `translate(${W / 2 - x}px,${H / 2}px) translate(-100%,-50%)`; e2.style.transform = `translate(${W / 2 + x}px,${H / 2}px) translateY(-50%)`; }
     const c = seg(p, .9, .99); luz.style.opacity = seg(p, .16, .5) * .62 * (1 - c); fixo.style.background = cor(PRETO, AREIA, c); s.style.background = c > .5 ? cor(PRETO, AREIA, 1) : ''; t.style.color = cor([255, 250, 242], PRETO, seg(p, .92, .97)); s.toggleAttribute('data-claro', c > .5);
   };
 })();

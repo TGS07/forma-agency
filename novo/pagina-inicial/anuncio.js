@@ -1,11 +1,12 @@
 // Anúncio: toca sem som quando está à vista; "Ver com som" recomeça do princípio, com comandos próprios.
+// Em ecrã inteiro, com o telemóvel ao alto, o vídeo deita-se para encher o ecrã.
 (() => {
 const caixa = document.querySelector('#anuncio .tela'); if (!caixa) return;
-const v = caixa.querySelector('video'), q = s => caixa.querySelector(s), [ver, tocar, barra, leg, som] = ['.ver', '.tocar', '.andar', '.leg', '.som'].map(q);
+const v = caixa.querySelector('video'), q = s => caixa.querySelector(s), [ver, tocar, barra, leg, som, alargar, fechar, pista] = ['.ver', '.tocar', '.andar', '.leg', '.som', '.alargar', '.fechar', '.pista'].map(q);
 const luz = document.querySelector('#luz'), tinta = luz.getContext('2d', { alpha: false }), raiz = document.documentElement;
 let aVista = false, parou = false, comSom = false, relogio = 0;
-const carregar = () => { if (!v.getAttribute('src')) v.preload = 'auto', v.src = `${v.poster.replace(/capa.*/, '')}anuncio-${innerWidth < 768 ? 720 : 1080}.mp4`; };
-const mostrar = () => { caixa.classList.add('mexe'); clearTimeout(relogio); relogio = setTimeout(() => { if (!v.paused && !caixa.querySelector('.comandos').matches(':focus-within')) caixa.classList.remove('mexe'); }, 2400); };
+const carregar = () => { if (!v.getAttribute('src')) v.preload = 'auto', v.src = `${v.poster.replace(/capa.*/, '')}forma-${innerWidth < 768 ? 720 : 1080}.mp4`; };
+const mostrar = () => { caixa.classList.add('mexe'); clearTimeout(relogio); relogio = setTimeout(() => { if (!v.paused && !caixa.querySelector(':focus-visible')) caixa.classList.remove('mexe'); }, 2400); };
 const tentar = () => v.play().catch(() => {});   // com pouca bateria o iPhone recusa: fica a capa e o botão
 const estado = () => { caixa.classList.toggle('parado', v.paused); tocar.setAttribute('aria-label', v.paused ? 'Continuar' : 'Pausa'); caixa.classList.toggle('mudo', v.muted); som.setAttribute('aria-label', v.muted ? 'Ligar o som' : 'Tirar o som'); };
 const alternar = () => { if (v.paused) { parou = false; tentar(); } else { parou = true; v.pause(); } mostrar(); };
@@ -29,7 +30,37 @@ leg.addEventListener('click', () => { const t = v.textTracks[0], liga = t.mode !
 barra.addEventListener('input', () => { if (v.duration) v.currentTime = barra.value / 1000 * v.duration; mostrar(); });
 v.addEventListener('timeupdate', () => { if (!v.duration) return; const x = v.currentTime / v.duration; barra.value = x * 1000; barra.style.setProperty('--v', x * 100 + '%'); barra.setAttribute('aria-valuetext', `${Math.round(v.currentTime)} de ${Math.round(v.duration)} segundos`); });
 for (const e of ['play', 'pause', 'volumechange']) v.addEventListener(e, estado);
-v.addEventListener('ended', () => { comSom = false; v.loop = true; parou = true; caixa.classList.remove('aberto', 'mexe'); ver.lastElementChild.textContent = 'Ver outra vez'; v.muted = true; });
+v.addEventListener('ended', () => { if (cheio()) sair(); comSom = false; v.loop = true; parou = true; caixa.classList.remove('aberto', 'mexe'); ver.lastElementChild.textContent = 'Ver outra vez'; v.muted = true; });
+
+// Ecrã inteiro: o do browser onde existe; no iPhone, que não o deixa, uma camada por cima de tudo
+const cheio = () => caixa.classList.contains('cheio'), noDoc = () => document.fullscreenElement || document.webkitFullscreenElement, deitado = matchMedia('(orientation:landscape)'), pequeno = matchMedia('(pointer:coarse) and (max-width:767px),(pointer:coarse) and (max-height:500px)');
+let sitio = 0, repor = 0;
+const seccao = caixa.closest('section'), livre = () => Math.max(1, seccao.offsetHeight - innerHeight), marcar = () => { sitio = Math.min(1, Math.max(0, -seccao.getBoundingClientRect().top / livre())); }, voltar = () => scrollTo({ top: seccao.getBoundingClientRect().top + scrollY + sitio * livre(), behavior: 'instant' });
+const entrar = () => { if (cheio()) return; caixa.classList.add('cheio'); mostrar(); };
+const camada = () => {
+  if (!caixa.showPopover) { v.webkitEnterFullscreen?.(); return; }
+  entrar(); caixa.popover = 'manual'; caixa.showPopover();
+};
+const abrir = nativo => {
+  if (cheio()) return; if (nativo) marcar(); if (!comSom) ver.click();
+  const pede = nativo && (caixa.requestFullscreen || caixa.webkitRequestFullscreen); if (!pede) return camada();
+  Promise.resolve(pede.call(caixa)).then(() => { if (pequeno.matches) return screen.orientation?.lock?.('landscape'); }).catch(() => { if (!noDoc() && !cheio()) camada(); });
+};
+const arrumar = () => {   // a página volta ao sítio onde estava, mesmo que o telemóvel tenha rodado entretanto
+  if (!cheio()) return; caixa.classList.remove('cheio', 'mexe'); if (caixa.popover) { caixa.hidePopover(); caixa.removeAttribute('popover'); }
+  voltar(); repor = performance.now() + 2500; alargar.focus({ preventScroll: true });
+};
+const sair = () => { if (noDoc()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else arrumar(); };
+for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { if (noDoc() === caixa) entrar(); else arrumar(); });
+addEventListener('resize', () => { if (performance.now() < repor) voltar(); }); for (const e of ['wheel', 'touchstart', 'keydown']) addEventListener(e, () => { repor = 0; }, { passive: true });   // quem mexe na página manda
+alargar.addEventListener('click', () => abrir(true)); fechar.addEventListener('click', sair);
+addEventListener('keydown', e => { if (e.key === 'Escape' && cheio() && !noDoc()) sair(); });
+v.addEventListener('timeupdate', () => { if (comSom && !cheio() && !deitado.matches && performance.now() > repor) marcar(); });
+// deitar o telemóvel enquanto se vê com som abre o ecrã inteiro; pô-lo ao alto fecha-o
+deitado.addEventListener('change', () => { if (!pequeno.matches) return; if (deitado.matches) { if (comSom && !v.paused && aVista) abrir(false); } else if (cheio()) sair(); });
+// com o vídeo deitado por nós, a barra corre de cima para baixo do ecrã
+const procurar = e => { if (!cheio() || deitado.matches || getComputedStyle(barra).pointerEvents !== 'none' || !v.duration) return; const r = pista.getBoundingClientRect(); v.currentTime = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * v.duration; mostrar(); };
+pista.addEventListener('pointerdown', e => { pista.setPointerCapture(e.pointerId); procurar(e); }); pista.addEventListener('pointermove', e => { if (pista.hasPointerCapture(e.pointerId)) procurar(e); });
 estado();
 
 // A luz do vídeo espalha-se pelo fundo: poucos pontos, esticados, a mudar devagar para não dar clarões
