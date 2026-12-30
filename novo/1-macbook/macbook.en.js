@@ -143,14 +143,20 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
 
   const alvo = { x: 0, y: 0 }, rato = e => { if (e.pointerType === 'mouse') { alvo.x = e.clientX / innerWidth * 2 - 1; alvo.y = e.clientY / innerHeight * 2 - 1; } };
   addEventListener('pointermove', rato, { passive: true });
-  // No telemóvel: parada, a página só redesenha as nuvens 25 vezes por segundo; e se a placa gráfica não acompanhar o dedo, a cena perde nitidez até acompanhar
-  const NIT = [1.5, 1.25, 1]; let nit = 0, ult = 0, vez = 0, soma = 0, n = 0, lenta = 0;
-  const ritmo = agora => { const d = agora - vez; vez = agora; if (cena.sujo && d < 90) { soma += d; if (++n === 24) { const x = soma / n; if (x > 21 && nit < 2 && !(lenta && x > lenta * .9)) { lenta = x; nit++; baixa = true; } soma = n = 0; } } };
-  let baixa = false;
-  function passo(seg, scroll) {
-    const agora = performance.now();
-    if (tel && cena) {
-      if (scroll) ritmo(agora); else { if (baixa && agora - rolou > 200) { baixa = false; cena.nitidez(NIT[nit]); } if (!cena.sujo && s.acende === 1 && agora - ult < 38) return; }
+  // Parada, a página só redesenha as nuvens 25 vezes por segundo; e se a placa gráfica não acompanhar, a cena perde um pouco de nitidez até acompanhar
+  // (mede-se logo enquanto as luzes se acendem, antes do primeiro scroll). Se perder nitidez não ajudar, o travão é outro (poupança de bateria, por exemplo) e a nitidez volta
+  const base = Math.max(1.25, Math.min(2, Math.sqrt(8e6 / (m.w * m.f)))), NIT = tel ? [1.5, 1.25, 1] : [base, Math.max(1, base * .8), Math.max(1, base * .62)]; let nit = 0, ult = 0, vez = 0, soma = 0, n = 0, lenta = 0, baixa = false;
+  const ritmo = agora => {
+    const d = agora - vez; vez = agora; if (d > 90 || !cena.sujo && s.acende === 1) return; soma += d; if (++n < 24) return;
+    const x = soma / n; soma = n = 0;
+    if (lenta < 0 || baixa) return;
+    if (lenta && x > lenta * .9) { nit--; lenta = -1; baixa = true; } else if (x > 21 && nit < 2) { lenta = x; nit++; baixa = true; } else lenta = 0;
+  };
+  function passo(seg, veio) {
+    const agora = performance.now(), scroll = veio === true;           // o relógio do GSAP também passa aqui um segundo valor (um número): só o scroll manda true
+    if (cena && !dorme) {
+      if (scroll || !dedo && cena.sujo || s.acende > 0 && s.acende < 1) ritmo(agora);
+      if (!scroll) { if (baixa && agora - rolou > 200) { baixa = false; soma = n = 0; cena.nitidez(NIT[nit]); } if (!cena.sujo && s.acende === 1 && s.foto < .97 && agora - ult < 38) return; }
     }
     if (!scroll && performance.now() - rolou < 80 && !cena?.sujo) return;   // durante o scroll desenha-se uma vez por imagem, já na posição certa
     if (!cena || dorme || tl.scrollTrigger.progress === 1 && !cena.sujo) return;
@@ -159,9 +165,10 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
     const f = cena.filme; if (f) { const ve = s.foto < .97 && !document.hidden; if (ve === f.paused) ve ? f.play().catch(() => {}) : f.pause(); }
   }
   (async () => {
-    const { criar } = await import(BASE + 'lib/cena.js?v=4');
+    const { criar } = await import(BASE + 'lib/cena.js?v=5');
     if (morto) return;
-    const c = await criar(tela, { base: BASE, final: img('ecra-' + (tel ? 'largo' : desenho)), ficha: img('ecra-ficha'), avisado: img('ecra-avisado'), foto: AB ? tel ? AB.fotoTel : AB.foto : img(tel ? 'casa-tel' : 'casa'), abertura: AB && { ...AB, filme: tel ? AB.filmeTel : AB.filme }, dprMax: tel ? NIT[0] : Math.max(1.25, Math.min(2, Math.sqrt(8e6 / (m.w * m.f)))), leve: tel, conversa: [1, 2, 3].map(n => img('tel-conversa' + n)), aviso: ['tel-bloqueado', 'tel-aviso', tel && 'ecra-' + desenho].filter(Boolean).map(img) });
+    const tex = n => img(n + (tel ? '-t' : ''));                       // no telemóvel, imagens já do tamanho a que lá se veem (npm run imagens)
+    const c = await criar(tela, { base: BASE, final: tel ? null : img('ecra-' + desenho), ficha: tex('ecra-ficha'), avisado: tex('ecra-avisado'), foto: AB ? tel ? AB.fotoTel : AB.foto : img(tel ? 'casa-tel' : 'casa'), abertura: AB && { ...AB, antes: tel && AB.antesTel || AB.antes, filme: tel ? AB.filmeTel : AB.filme }, dprMax: NIT[0], leve: tel, conversa: [1, 2, 3].map(n => tex('tel-conversa' + n)), aviso: ['tel-bloqueado', 'tel-aviso', tel && 'ecra-' + desenho].filter(Boolean).map(tex) });
     if (morto) return c.fim();
     // Aquecer: tudo o que vai aparecer (portátil, teclado, ecrãs dos telemóveis) passa já pela placa gráfica, atrás do ecrã de carregamento, para o scroll não parar à espera
     c.medir(m.w, m.f);

@@ -32,6 +32,12 @@ const contar = fim => {
   const passo = t => { const k = parado ? 1 : Math.min(1, (t - t0) / 450), e = 1 - (1 - k) ** 3; atual = de + (fim - de) * e; horas.textContent = cerca(atual); if (k < 1) quadro = requestAnimationFrame(passo); };
   passo(t0);
 };
+const frase = total => total >= 960 ? `less work every month, about ${Math.round(total / 480)} days` : 'less work every month';
+// a frase cresce com as horas e passa a ocupar mais linhas: o lugar fica logo guardado, para o que está por baixo não saltar
+const guardar = () => {
+  const p = horas.parentNode, c = p.cloneNode(true), total = PECAS.filter(x => x.defaultChecked).reduce((s, x) => s + A[x.value][0](v), 0); c.removeAttribute('aria-live'); c.ariaHidden = 'true'; c.style.cssText = `position:absolute;visibility:hidden;width:${p.offsetWidth}px`;
+  const [b, s] = c.children; b.textContent = cerca(total); s.textContent = frase(total); s.style.minHeight = 0; for (const x of [b, s]) x.removeAttribute('id'); p.parentNode.append(c); $('#dias').style.minHeight = s.offsetHeight + 'px'; c.remove();
+};
 const calcular = () => {
   const nomes = []; let total = 0;
   const passos = [];
@@ -40,7 +46,7 @@ const calcular = () => {
     if (c.checked) { total += m; nomes.push(c.closest('label').querySelector('b').textContent); passos.push(...ps); }
   }
   contar(total);
-  $('#dias').textContent = total >= 960 ? `less work every month, about ${Math.round(total / 480)} days` : 'less work every month';
+  $('#dias').textContent = frase(total);
   // a pilha de peças e o dia seguem as escolhas
   const ligadas = PECAS.filter(c => c.checked), n = ligadas.length; pilha.style.setProperty('--n', n); pilha.style.setProperty('--g', Math.min(4.6, 22 / Math.max(1, n)));
   PECAS.forEach((c, i) => { const k = ligadas.indexOf(c); if (k >= 0) { const c = tom(k / (Math.max(5, n) - 1)); camadas[i].style.setProperty('--k', k + 1); camadas[i].style.background = `rgb(${c})`; camadas[i].style.color = c[1] > 120 ? '#0e0e0c' : '#fffaf2'; camadas[i].style.setProperty('--b', c[1] > 120 ? '#0e0e0c4d' : '#ffffff59'); } camadas[i].classList.toggle('on', k >= 0); });
@@ -57,5 +63,5 @@ form.addEventListener('submit', e => e.preventDefault()); form.addEventListener(
 // chamado pelo scroll (seccoes.js), enquanto ninguém mexeu
 form.addEventListener('ligar', e => { let mudou, ultima = PECAS[0]; PECAS.forEach((c, i) => { const v = c.defaultChecked && e.detail > i; if (c.checked !== v) { c.checked = v; mudou = 1; } if (v) ultima = c; }); const frase = ultima.closest('label').querySelector('small').textContent; if (explica.textContent !== frase) explica.textContent = frase; if (mudou) calcular(); });
 explica.textContent = PECAS[0].closest('label').querySelector('small').textContent; mais.addEventListener('click', () => { form.classList.add('todas'); PECAS[5].focus({ preventScroll: true }); });
-calcular();
+calcular(); guardar(); document.fonts.ready.then(guardar); let larg = innerWidth; addEventListener('resize', () => { if (larg !== (larg = innerWidth)) guardar(); });
 })();

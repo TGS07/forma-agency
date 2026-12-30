@@ -6,7 +6,7 @@ const seg = (p, a, b) => { const t = lim((p - a) / (b - a)); return t * t * (3 -
 const cor = (a, b, t) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], t))).join()})`;
 const PRETO = [14, 14, 12], AREIA = [230, 223, 210], NOITE = [38, 34, 30], CREME = [244, 241, 235];
 const sobe = (e, q, d = 24) => { q.style.opacity = e; q.style.transform = `translateY(${(1 - e) * d}px)`; };
-let W = innerWidth, H = innerHeight;
+let W = innerWidth, H = innerHeight, medidas = 0;   // medidas: sobe sempre que a página muda de tamanho
 // Com o dedo o scroll já é suave: as cenas seguem-no ao pixel. Com o rato amacia-se só o salto da roda
 const dedo = matchMedia('(pointer: coarse)').matches;
 
@@ -92,8 +92,10 @@ const metodo = (() => {
   // cada imagem vive numa janela que desliza, e a imagem desliza ao contrário: parece um recorte, mas nada volta a ser pintado
   const [r, c] = $$('#metodo .casa img').map(i => { const j = document.createElement('div'); j.className = 'vidraca'; i.replaceWith(j); j.append(i); return j; });
   const abre = (j, x) => { j.style.transform = `translateX(${x - 100}%)`; j.firstElementChild.style.transform = `translateX(${100 - x}%)`; };
+  let k, lida;
   return p => {
-    const a = seg(p, .02, .46), b = seg(p, .54, .86), k = caixa.getBoundingClientRect(), v = x => lim((x * W - k.left) / k.width) * 100;
+    if (lida !== medidas) { lida = medidas; k = caixa.getBoundingClientRect(); }
+    const a = seg(p, .02, .46), b = seg(p, .54, .86), v = x => lim((x * W - k.left) / k.width) * 100;
     abre(r, v(a)); abre(c, v(b));
     const x = b > 0 ? b : a; l.style.transform = `translateX(${x * W - 1}px)`; l.style.opacity = x > .003 && x < .997 ? 1 : 0;
     ps.forEach((q, i) => { const de = [-.1, .29, .62][i], ate = [.27, .6, 2][i]; sobe(seg(p, de, de + .05) * (1 - seg(p, ate - .03, ate + .02)), q); });
@@ -142,11 +144,12 @@ const CENAS = [['#final', frase], ['#anuncio', anuncio], ['#automacoes', crm], [
 CENAS.push({ el: tapete.el, f: tapete, p: null, solta: true });
 // longe do ecrã, uma secção não precisa de camadas próprias na placa gráfica (.longe, no CSS): só as de perto as têm
 const perto = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('longe', !e.isIntersecting)), { rootMargin: '70% 0px' }); CENAS.forEach(c => perto.observe(c.el));
-let ligado = false, quadro = 0, antes = 0, refaz = true;
+let ligado = false, quadro = 0, antes = 0, refaz = true, lugar = null;
 const passo = agora => {
   quadro = 0; if (!ligado) return; let mexe = false; const dt = Math.min(64, agora - antes || 16), suave = dedo ? 1 : 1 - Math.exp(-dt / 30), tudo = refaz; antes = agora; refaz = false;
-  // primeiro lê-se tudo, depois escreve-se; e só se mexe no que mudou
-  const rs = CENAS.map(c => c.el.getBoundingClientRect());
+  // as posições das secções só mudam quando a página muda de tamanho: ficam guardadas, e o scroll não obriga o browser a medir
+  const y = scrollY; if (!lugar) lugar = CENAS.map(c => { const r = c.el.getBoundingClientRect(); return { top: r.top + y, height: r.height }; });
+  const rs = lugar.map(r => ({ top: r.top - y, bottom: r.top - y + r.height, height: r.height }));
   for (const [i, c] of CENAS.entries()) {
     const r = rs[i], livre = r.height - H; if (r.bottom < -H * .5 || r.top > H * 1.5) { if (c.p !== null) { const f = r.top > 0 ? 0 : 1; if (c.p !== f) c.f(c.p = f); } continue; }
     const alvo = c.solta ? lim((H - r.top) / (r.height + H)) : c.el.id === 'automacoes' && getComputedStyle(c.el.firstElementChild).position !== 'sticky' ? lim((H * .8 - $('.escolhas').getBoundingClientRect().top) / (H * .9)) : lim(-r.top / livre);
@@ -167,6 +170,7 @@ const regua = Object.assign(document.createElement('div'), { style: 'position:fi
 const medir = () => { const w = raiz.clientWidth, h = regua.offsetHeight || innerHeight; if (w === W && h === H && !refaz) return; W = w; H = h; refaz = true; pedir(); };   // a barra do browser a aparecer não muda nada disto
 fecho.parar(); medir(); estado(); new MutationObserver(estado).observe(raiz, { attributes: true, attributeFilter: ['class'] });
 addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', medir);
+const mudou = new ResizeObserver(() => { lugar = null; medidas++; pedir(); }); mudou.observe(document.body); document.querySelectorAll('main>section').forEach(s => mudou.observe(s));
 // ligações para secções presas: param onde o conteúdo já está à vista
 addEventListener('click', e => {
   const a = e.target.closest?.('a[href^="#"]'), s = a && a.hash.length > 1 && a.hash !== '#crm' && $(a.hash); if (!s || !ligado || !s.matches('.cena')) return;

@@ -93,7 +93,7 @@
 .mais{align-self:start;min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:inherit;font:400 16px Geist,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;cursor:pointer}
 .escolhas:not(.todas) label:nth-of-type(n+6),.todas .mais{display:none}.escolhas:not(.todas) label:nth-of-type(5){border-bottom:1px solid #0e0e0c26}
 .poupa{display:flex;align-items:flex-end;gap:18px;font-size:18px;line-height:1.35;color:#0e0e0cc7}
-.poupa b{flex:none;min-width:2.35em;font:500 clamp(48px,4.4vw,72px)/.95 var(--titulo);font-feature-settings:"lnum";letter-spacing:-.05em;color:var(--castanho);white-space:nowrap}
+.poupa span{align-content:end}.poupa b{flex:none;min-width:2.35em;font:500 clamp(48px,4.4vw,72px)/.95 var(--titulo);font-feature-settings:"lnum";letter-spacing:-.05em;color:var(--castanho);white-space:nowrap}
 .total{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:22px 26px}.total .poupa{flex-basis:100%}
 .nota{margin-top:10px!important;font-size:13.5px;line-height:1.45;color:#0e0e0ca6}
 @media(min-width:1024px){#automacoes .larg{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"t m" "e m" "e p";grid-template-rows:auto 1fr auto}

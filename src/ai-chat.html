@@ -18,6 +18,8 @@ if(localStorage.getItem('cookie-consent')==='accepted'){loadGA();}
 /* self-hosted fonts (variable WOFF2, weights 300–700) */
 @font-face{font-family:'Raleway';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/raleway-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Raleway';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/raleway-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* com o dedo, a zona que responde ao toque é maior do que a letra; o aspeto não muda */
+@media(pointer:coarse){:is(.logo,.back,#chatClear,.chat-footer-note a,#cookieBanner button){position:relative}:is(.logo,.back,#chatClear,.chat-footer-note a,#cookieBanner button)::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}.chip{position:relative}.chip::before{content:"";position:absolute;left:0;right:0;top:50%;height:40px;transform:translateY(-50%)}}
 </style>
 <style>
   :root{
@@ -547,13 +549,13 @@ chatInput.focus();
   <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
     <p style="color:rgba(244,241,235,.8);font-size:13px;line-height:1.5;margin:0;max-width:680px">{{t:contacto.contactform.17}}</p>
     <div style="display:flex;gap:10px;flex-shrink:0">
-      <button onclick="cookieReject()" style="padding:9px 18px;border-radius:999px;border:1px solid rgba(244,241,235,.25);background:transparent;color:rgba(244,241,235,.7);font-size:13px;font-weight:500;cursor:pointer;transition:border-color .2s">{{t:index.footer-nav.09}}</button>
-      <button onclick="cookieAccept()" style="padding:9px 18px;border-radius:999px;border:0;background:#8C5A3A;color:#F4F1EB;font-size:13px;font-weight:500;cursor:pointer;transition:transform .2s">{{t:index.footer-nav.10}}</button>
+      <button data-consent="rejected" style="padding:9px 18px;border-radius:999px;border:1px solid rgba(244,241,235,.25);background:transparent;color:rgba(244,241,235,.7);font-size:13px;font-weight:500;cursor:pointer;transition:border-color .2s">{{t:index.footer-nav.09}}</button>
+      <button data-consent="accepted" style="padding:9px 18px;border-radius:999px;border:0;background:#8C5A3A;color:#F4F1EB;font-size:13px;font-weight:500;cursor:pointer;transition:transform .2s">{{t:index.footer-nav.10}}</button>
     </div>
   </div>
 </div>
 <script>
-(function(){var b=document.getElementById('cookieBanner');if(!localStorage.getItem('cookie-consent')){b.style.display='block';}window.cookieAccept=function(){localStorage.setItem('cookie-consent','accepted');b.style.display='none';loadGA();};window.cookieReject=function(){localStorage.setItem('cookie-consent','rejected');b.style.display='none';};})();
+(function(){var b=document.getElementById('cookieBanner');if(!localStorage.getItem('cookie-consent')){b.style.display='block';}b.addEventListener('click',function(e){var c=e.target.closest('[data-consent]');if(!c)return;localStorage.setItem('cookie-consent',c.dataset.consent);b.style.display='none';if(c.dataset.consent==='accepted')loadGA();});})();
 </script>
 </body>
 </html>

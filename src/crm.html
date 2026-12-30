@@ -390,6 +390,9 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentEle
   .if-hero .if-btns{margin-top:clamp(28px, 25.03px + 0.762vw, 36px)}
   .if-hero-vis{position:relative;margin-top:clamp(44px, 33.60px + 2.667vw, 76px);width:min(1120px,100%)}
   .hv-halo{position:absolute;left:8%;right:8%;top:16%;height:70%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(176,122,85,.16),rgba(176,122,85,0) 70%);pointer-events:none}
+  /* com o dedo, a zona que responde ao toque é maior do que a letra; o aspeto não muda */
+  @media(pointer:coarse){:is(nav.top .logo,footer .email-link,#cookieBanner p a,#cookieBanner button){position:relative}:is(nav.top .logo,footer .email-link,#cookieBanner p a,#cookieBanner button)::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}:is(footer li a,.footer-nav a,footer a[href="#top"]){position:relative}:is(footer li a,.footer-nav a,footer a[href="#top"])::before{content:"";position:absolute;left:0;right:0;top:50%;height:34px;transform:translateY(-50%)}}
+  .fora *,.fora ::before,.fora ::after{animation-play-state:paused!important}
   .if-tilt{position:relative;transform-origin:50% 0;will-change:transform}
   .if-js .if-tilt{transform:perspective(1800px) rotateX(16deg) scale(.93)}
   .if-js .hb{opacity:0;visibility:hidden}
@@ -1189,8 +1192,8 @@ window.CRM_CLOCK = (function(){
   <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
     <p style="color:rgba(244,241,235,.8);font-size:13px;line-height:1.5;margin:0;max-width:680px">{{t:index.footer-nav.08}}</p>
     <div style="display:flex;gap:10px;flex-shrink:0">
-      <button onclick="cookieReject()" style="padding:9px 18px;border-radius:999px;border:1px solid rgba(244,241,235,.25);background:transparent;color:rgba(244,241,235,.7);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:border-color .2s">{{t:index.footer-nav.09}}</button>
-      <button onclick="cookieAccept()" style="padding:9px 18px;border-radius:999px;border:0;background:#8C5A3A;color:#F4F1EB;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:transform .2s">{{t:index.footer-nav.10}}</button>
+      <button data-consent="rejected" style="padding:9px 18px;border-radius:999px;border:1px solid rgba(244,241,235,.25);background:transparent;color:rgba(244,241,235,.7);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:border-color .2s">{{t:index.footer-nav.09}}</button>
+      <button data-consent="accepted" style="padding:9px 18px;border-radius:999px;border:0;background:#8C5A3A;color:#F4F1EB;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:transform .2s">{{t:index.footer-nav.10}}</button>
     </div>
   </div>
 </div>
@@ -1198,8 +1201,7 @@ window.CRM_CLOCK = (function(){
 (function(){
   var b=document.getElementById('cookieBanner');
   if(!localStorage.getItem('cookie-consent')){b.style.display='block';}
-  window.cookieAccept=function(){localStorage.setItem('cookie-consent','accepted');b.style.display='none';loadGA();};
-  window.cookieReject=function(){localStorage.setItem('cookie-consent','rejected');b.style.display='none';};
+  b.addEventListener('click',function(e){var c=e.target.closest('[data-consent]');if(!c)return;localStorage.setItem('cookie-consent',c.dataset.consent);b.style.display='none';if(c.dataset.consent==='accepted')loadGA();});
 })();
 </script>
 
@@ -1265,6 +1267,9 @@ document.querySelectorAll('[data-mail]').forEach(a=>{
   const navH = () => document.getElementById('nav').offsetHeight;
   const D = {{js:crm.v.data}};
   if(window.CRM_CLOCK){ D.months = CRM_CLOCK.months; D.screens.dash[0] = D.screens.dash[0].replace(/^[^,]+/, CRM_CLOCK.greet); }
+
+  /* ---------- off screen, looping animations stop ---------- */
+  if('IntersectionObserver' in window){ const eye = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('fora', !e.isIntersecting)), { rootMargin:'15% 0px' }); document.querySelectorAll('main > section, .au-item, footer').forEach(s => eye.observe(s)); }
 
   /* ---------- in-page links: smooth, below the fixed nav ---------- */
   document.querySelectorAll('a[href^="#"]').forEach(a => {

@@ -17,6 +17,9 @@ h1,h2,#balao b{font-family:var(--titulo);font-weight:500;letter-spacing:-.04em}
 @media(max-width:859px){#cookies{left:12px;bottom:12px;padding:16px;gap:14px}}
 @media(prefers-reduced-motion:reduce){#cookies,#cookies>svg{animation:none}}
 
+/* com o dedo, a zona que responde ao toque é maior do que a letra; o aspeto não muda */
+@media(pointer:coarse){:is(#cookies p a,.aviso-dados a,.direto a,#barra .marca,.idioma a,.pe p>a){position:relative}:is(#cookies p a,.aviso-dados a,.direto a,#barra .marca,.idioma a,.pe p>a)::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}}
+
 /* botões: as letras sobem uma a uma e dão lugar às de baixo (pagina.js) */
 .rola{display:inline-block;overflow:hidden;height:1.3em;line-height:1.3em;white-space:pre}.rola i{display:inline-block;font-style:normal;text-shadow:0 1.3em 0 currentColor;transition:transform .5s cubic-bezier(.6,0,.1,1);transition-delay:calc(var(--i)*11ms)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){a:hover>.rola i{transform:translateY(-1.3em)}}a:focus-visible>.rola i{transform:translateY(-1.3em)}
@@ -55,7 +58,7 @@ h1,h2,#balao b{font-family:var(--titulo);font-weight:500;letter-spacing:-.04em}
 #veu{background:linear-gradient(#0a0d1480,#0a0d1400 20%),linear-gradient(90deg,#0a0d14e0,#0a0d14b8 30%,#0a0d1452 50%,#0a0d1400 68%)}
 #abre{align-items:center}
 #texto{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:36px;margin:auto}
-.anima #texto{top:0;margin:0 auto;padding-top:60px;padding-bottom:0}
+:is(.anima,.vai) #texto{top:0;margin:0 auto;padding-top:60px;padding-bottom:0}
 #texto h1{font:500 clamp(17px,1.3vw,21px)/1.35 Geist,sans-serif;letter-spacing:-.01em;margin-bottom:20px;color:#d3ccc1;text-wrap:balance}
 #texto .frase{margin:0;font:500 clamp(44px,5.7vw,100px)/1.02 var(--titulo);letter-spacing:-.04em}
 #texto>.titulo{width:auto;padding:0}
@@ -68,7 +71,8 @@ h1,h2,#balao b{font-family:var(--titulo);font-weight:500;letter-spacing:-.04em}
 @media(prefers-reduced-motion:reduce){#menu,#fundoMenu,#barra,.cx,.cx::after,#abreMenu i,.direita a::after{transition-duration:.01s!important}}
 @media(max-width:859px){#veu{background:linear-gradient(#0a0d1473,#0a0d1400 18% 34%,#0b0d10bf 54%,#0b0d10f2 72%)}
   #poster{background-image:url(../1-macbook/img/aberturas/2-foto-tel.webp);background-position:40% 50%}
-  #abre{align-items:flex-end}#texto{margin:auto auto 0}#texto,.anima #texto{justify-content:flex-end;gap:26px;padding-bottom:clamp(24px,5vh,44px)}
+  :is(.anima,.vai) #poster{background-image:url(../1-macbook/img/aberturas/2-antes-t.webp);background-position:var(--ab-p)}
+  #abre{align-items:flex-end}#texto{margin:auto auto 0}#texto,:is(.anima,.vai) #texto{justify-content:flex-end;gap:26px;padding-bottom:clamp(24px,5vh,44px)}
   #texto h1{font-size:17px;margin-bottom:12px;max-width:20em}#texto .frase{font-size:clamp(36px,11.9vw,60px)}
 }
 /* telemóvel: convite para mexer no CRM; fica até ao primeiro toque */
@@ -104,3 +108,5 @@ h1,h2,#balao b{font-family:var(--titulo);font-weight:500;letter-spacing:-.04em}
 #lei h2{margin:44px 0 10px;font:500 clamp(21px,1.7vw,27px)/1.25 var(--titulo);letter-spacing:-.03em}#lei :is(p,li){font-size:17px;line-height:1.6;color:#0e0e0cd1}#lei p{margin:0 0 12px}#lei ul{margin:0 0 12px;padding-left:1.1em}#lei a{color:var(--castanho);text-underline-offset:4px}
 .aviso-dados{font-size:14px;line-height:1.5;opacity:.8}.aviso-dados a{color:inherit;text-underline-offset:3px}
 #conversa :is(.lado,form) .bt{background:var(--cobre);color:var(--preto)}@media(hover:hover){#conversa :is(.lado,form) .bt:hover{background:#d9a77f}}
+/* telemóvel deitado: há pouca altura, e o título tem de caber entre a barra e o botão */
+@media(max-height:539px) and (orientation:landscape){#abre{padding-top:72px;padding-bottom:20px}#texto{gap:18px}#texto>.titulo{max-width:none}#texto .frase{font-size:clamp(32px,12.5vh,60px);font-size:clamp(32px,12.5svh,60px)}#texto h1{margin-bottom:8px}#texto .bt{min-height:50px}}

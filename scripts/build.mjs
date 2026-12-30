@@ -20,7 +20,8 @@
   Edit the copy in the JSON files and the layout in src/, then run the build.
   Never edit the generated pages (/*.html, /en/*.html) by hand.
 */
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { montar, limpa } from './novo.mjs';
@@ -185,4 +186,26 @@ ${PAGES.filter(p => p.src !== 'ai-chat').flatMap(p => ['pt', 'en'].map(l => `  <
 </urlset>
 `;
 writeFileSync(join(ROOT, 'sitemap.xml'), sitemap);
+
+// Content-Security-Policy in _headers: only our own scripts run, plus the inline ones listed here by hash.
+// The hashes change whenever an inline script changes, so this line is always written by the build, never by hand.
+const inline = new Set();
+for (const f of [...PAGES.flatMap(p => [p.pt, 'en/' + p.en, 'novo/pagina-inicial/' + p.pt, 'novo/pagina-inicial/en/' + p.en]), 'consultores/index.html', '404.html', 'imoflow.html']) {
+  if (!existsSync(join(ROOT, f))) continue;
+  const html = readFileSync(join(ROOT, f), 'utf8');
+  if (/<[a-z][^>]*\son[a-z]+="/i.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) throw new Error(`${f}: inline event handler (onclick=...), blocked by the CSP`);
+  for (const [, a, c] of html.matchAll(/<script(?![^>]*\ssrc=)([^>]*)>([\s\S]*?)<\/script>/g)) if (!/json/.test(a)) inline.add(`'sha256-${createHash('sha256').update(c).digest('base64')}'`);
+}
+const GA = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
+const csp = [
+  "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'self'", "form-action 'self'",
+  `script-src 'self' 'wasm-unsafe-eval' ${[...inline].sort().join(' ')} https://www.googletagmanager.com https://cloud.umami.is`,
+  "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src 'self' https://fonts.gstatic.com",
+  `img-src 'self' data: blob: ${GA}`, "media-src 'self' blob:",
+  `connect-src 'self' data: blob: ${GA} https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev https://script.google.com https://script.googleusercontent.com`,
+  'upgrade-insecure-requests',
+].join('; ');
+const headers = readFileSync(join(ROOT, '_headers'), 'utf8');
+if (!/^  Content-Security-Policy: .*$/m.test(headers)) throw new Error('_headers: Content-Security-Policy line missing');
+writeFileSync(join(ROOT, '_headers'), headers.replace(/^  Content-Security-Policy: .*$/m, () => `  Content-Security-Policy: ${csp}`));
 console.log(`built ${n} pages (pt + en) and sitemap.xml`);

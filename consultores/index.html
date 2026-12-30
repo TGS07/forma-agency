@@ -18,9 +18,21 @@
 <!-- Medição (Umami). Só conta visitas em formaagency.pt: os testes no seu Wi-Fi não entram nos números. -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8cb7530c-d9ae-4a43-9f1b-d1b8f79510a4" data-domains="formaagency.pt,www.formaagency.pt"></script>
 <meta name="description" content="CRM à medida para consultores imobiliários: responde aos clientes, faz o seguimento e cruza imóveis com compradores por si.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/geist-latin.woff2" crossorigin>
+<style>
+@font-face{font-family:Geist;src:url(/fonts/geist-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Geist;src:url(/fonts/geist-latin-ext.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+/* com o dedo, a zona que responde ao toque é maior do que a letra; o aspeto não muda */
+@media(pointer:coarse){:is(.logo,.call,.me-link,.faq-sec summary){position:relative}:is(.logo,.call,.me-link,.faq-sec summary)::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}}
+/* secções longe do ecrã: as animações param (o script no fim da página põe e tira esta classe) */
+.fora *,.fora ::before,.fora ::after{animation-play-state:paused!important}
+</style>
 <style>
 /* ============ PALETAS ============
    casa      — castanho expresso + laranja pôr-do-sol: calor, lar, confiança
@@ -1302,7 +1314,7 @@ html.cores .palette{display:flex}
 
         <div class="hp-scene" data-s="2">
           <div class="hp-back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Imóvel novo<span class="sp"></span><span class="hp-new">Novo</span></div>
-          <div class="hp-prop"><div class="img"><img src="img/imovel-1.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pr">385 000 €</span><span class="dots"><i></i><i></i><i></i><i></i></span></div><div class="m"><b>T2 com terraço</b><small>Cascais, 98 m², vista mar</small></div></div>
+          <div class="hp-prop"><div class="img"><img src="img/imovel-1.webp" alt="" loading="lazy" data-cai><span class="pr">385 000 €</span><span class="dots"><i></i><i></i><i></i><i></i></span></div><div class="m"><b>T2 com terraço</b><small>Cascais, 98 m², vista mar</small></div></div>
           <div class="hp-ml">Clientes compatíveis<span>3 de 24</span></div>
           <div class="hp-match"><span class="hp-av xa4">MR</span><div>Marta R.<small>Procura T2 em Cascais</small></div><span class="hp-ring" style="--p:96" data-p="96%"></span></div>
           <div class="hp-match"><span class="hp-av xa2">JP</span><div>João P.<small>Até 400 000 €</small></div><span class="hp-ring" style="--p:91" data-p="91%"></span></div>
@@ -1313,7 +1325,7 @@ html.cores .palette{display:flex}
         <div class="hp-scene hp-chat" data-s="3">
           <div class="hp-wa-h"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span class="hp-av xa4" style="width:32px;height:32px">MR</span><div><b>Marta R.</b><small>online</small></div></div>
           <div class="hp-wall">
-            <div class="hp-b out"><span class="lb">⚡ Enviado automaticamente</span><span class="pv"><img src="img/imovel-1.jpg" alt="" loading="lazy" onerror="this.remove()"><small><b>T2 com terraço, Cascais</b><br>385 000 €</small></span>Olá Marta! Entrou este T2 que encaixa no que procura. Quer ver?<span class="tm">09:42</span></div>
+            <div class="hp-b out"><span class="lb">⚡ Enviado automaticamente</span><span class="pv"><img src="img/imovel-1.webp" alt="" loading="lazy" data-cai><small><b>T2 com terraço, Cascais</b><br>385 000 €</small></span>Olá Marta! Entrou este T2 que encaixa no que procura. Quer ver?<span class="tm">09:42</span></div>
             <div class="hp-b in">Adorei! Pode ser quinta ao fim da tarde?<span class="tm">09:44</span></div>
             <div class="hp-b in hp-typing" id="hpTyping"><i></i><i></i><i></i></div>
             <div class="hp-b out"><span class="lb">⚡ Agente IA</span>Claro! Fica marcada quinta às 18h. Envio-lhe a localização.<span class="tm">09:44</span></div>
@@ -1324,7 +1336,7 @@ html.cores .palette{display:flex}
         <div class="hp-scene" data-s="4">
           <div class="hp-back">Agenda</div>
           <div class="hp-ok"><div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b>Visita marcada</b><span>Sem pegar no telemóvel</span></div>
-          <div class="hp-evt"><div class="d"><small>QUI</small>14</div><div>Visita T2 Cascais<small>18:00, com Marta R.</small></div><img src="img/imovel-1.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+          <div class="hp-evt"><div class="d"><small>QUI</small>14</div><div>Visita T2 Cascais<small>18:00, com Marta R.</small></div><img src="img/imovel-1.webp" alt="" loading="lazy" data-cai></div>
           <div class="hp-note"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg>Lembrete à cliente na véspera, às 10:00</div>
           <div class="hp-note"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Registado no histórico da Marta</div>
           <div class="hp-tabs"><span class=""><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Hoje</span><span class=""><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.7-3.4 3.2-5.3 6-5.3s5.3 1.9 6 5.3M16 4.6a3.3 3.3 0 0 1 0 6.4M18 14.7c1.8.7 2.9 2.4 3.3 5.1"/></svg>Clientes</span><span class=""><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 15l5-4 4 3 3-2 4 3"/></svg>Imóveis</span><span class="on"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</span></div>
@@ -1352,7 +1364,7 @@ html.cores .palette{display:flex}
     <h2 class="title">Resultados de quem já usa</h2>
     <div class="work-grid" id="workTrack">
       <article class="case">
-        <div class="case-sw"><img class="case-img" src="img/satus.jpg" alt="Site da equipa Satus, da Century 21, aberto num portátil" loading="lazy"><img class="case-img" src="img/satus-telemovel.jpg" alt="CRM da equipa Satus aberto num telemóvel" loading="lazy"></div>
+        <div class="case-sw"><img class="case-img" src="img/satus.webp" alt="Site da equipa Satus, da Century 21, aberto num portátil" loading="lazy"><img class="case-img" src="img/satus-telemovel.webp" alt="CRM da equipa Satus aberto num telemóvel" loading="lazy"></div>
         <div class="case-body">
           <h3>Equipa Satus, Century 21</h3>
           <p>Site, CRM à medida e automações.</p>
@@ -1364,7 +1376,7 @@ html.cores .palette{display:flex}
         </div>
       </article>
       <article class="case">
-        <div class="case-sw b2"><img class="case-img" src="img/aas-portatil.jpg" alt="CRM da AAS Documentação aberto num portátil" loading="lazy"><img class="case-img" src="img/aas-telemovel.jpg" alt="CRM da AAS Documentação aberto num telemóvel" loading="lazy"></div>
+        <div class="case-sw b2"><img class="case-img" src="img/aas-portatil.webp" alt="CRM da AAS Documentação aberto num portátil" loading="lazy"><img class="case-img" src="img/aas-telemovel.webp" alt="CRM da AAS Documentação aberto num telemóvel" loading="lazy"></div>
         <div class="case-body">
           <h3>AAS Documentação</h3>
           <p>CRM de raiz, com seguimento e SMS automáticos.</p>
@@ -1389,13 +1401,13 @@ html.cores .palette{display:flex}
       <figure class="tst">
         <div class="rev-stars" role="img" aria-label="5 de 5 estrelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></div>
         <blockquote>“Fiquei muito satisfeito com o programa desenvolvido pelo Tomás, o mesmo responde a todos os nossos pedidos e necessidades, tendo inclusivamente superado as expectativas iniciais. Depois de anos com outras soluções de gestão de caixa e clientes que não aproveitaram o potencial da nossa base de dados, felizmente conhecemos o Tomás e tudo mudou! Não podia ter ficado mais satisfeito, pela prontidão e rapidez, bem como no cumprimento de prazos definidos antes da implantação. Parabéns Tomás!”</blockquote>
-        <figcaption><img src="img/filipe.jpg" alt="Filipe Matos, da AAS Documentação" loading="lazy"><span><b>Filipe Matos</b><small>AAS Documentação</small></span></figcaption>
+        <figcaption><img src="img/filipe.webp" alt="Filipe Matos, da AAS Documentação" loading="lazy"><span><b>Filipe Matos</b><small>AAS Documentação</small></span></figcaption>
       </figure>
       <!-- TESTEMUNHO DA SATUS (Afonso Lucas) -->
       <figure class="tst">
         <div class="rev-stars" role="img" aria-label="5 de 5 estrelas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg></div>
         <blockquote>“Desde que comecei a trabalhar com este CRM, o meu negócio passou a funcionar de forma muito mais automática. Já não perco leads, tudo está organizado e feito à medida da forma como eu trabalho. E o que mais me impressionou: qualquer alteração que eu precisasse ficava feita no próprio dia. Foi um trabalho brutal. O Tomás é mesmo impecável. Recomendo sem hesitar.”</blockquote>
-        <figcaption><img src="img/afonso.jpg" alt="Afonso Lucas, da equipa Satus" loading="lazy"><span><b>Afonso Lucas</b><small>Equipa Satus · Century 21 Lux</small></span></figcaption>
+        <figcaption><img src="img/afonso.webp" alt="Afonso Lucas, da equipa Satus" loading="lazy"><span><b>Afonso Lucas</b><small>Equipa Satus · Century 21 Lux</small></span></figcaption>
       </figure>
     </div>
     <div class="cdots m-only" data-for="revTrack"><i class="on"></i><i></i></div>
@@ -1441,7 +1453,7 @@ html.cores .palette{display:flex}
   <div class="wrap">
     <h2 class="title c">Veja como funciona em 1 minuto</h2>
     <div class="video">
-      <video controls playsinline preload="metadata" poster="video/capa.jpg">
+      <video controls playsinline preload="none" poster="video/capa.jpg">
         <source src="video/forma.mp4" type="video/mp4">
       </video>
     </div>
@@ -1503,16 +1515,16 @@ html.cores .palette{display:flex}
       <div class="xs t1 mv" data-dur="13400" aria-label="Animação: entra um imóvel novo, o CRM procura os compradores compatíveis e envia-lhes o imóvel"><div class="xc">
   <div class="mv-s" data-at="0" data-off="2900">
     <i class="rp"></i><i class="rp r2"></i>
-    <div class="v2-card fx dn" data-at="500"><div class="ximg"><img src="img/imovel-4.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="xpill o nw">Novo imóvel</span></div><div class="bd"><b>T2 com terraço</b><span>Cascais · 385 000 €</span></div></div>
+    <div class="v2-card fx dn" data-at="500"><div class="ximg"><img src="img/imovel-4.webp" alt="" loading="lazy" data-cai><span class="xpill o nw">Novo imóvel</span></div><div class="bd"><b>T2 com terraço</b><span>Cascais · 385 000 €</span></div></div>
   </div>
   <div class="mv-s" data-at="2900" data-off="8700">
-    <div class="v2-top"><div class="ximg"><img src="img/imovel-4.jpg" alt="" loading="lazy" onerror="this.remove()"></div><span class="ch">T2</span><span class="ch">Cascais</span><span class="cnt" data-at="6700"><b>24 compradores</b><b>3 compatíveis</b></span></div>
+    <div class="v2-top"><div class="ximg"><img src="img/imovel-4.webp" alt="" loading="lazy" data-cai></div><span class="ch">T2</span><span class="ch">Cascais</span><span class="cnt" data-at="6700"><b>24 compradores</b><b>3 compatíveis</b></span></div>
     <i class="v2-scan" data-at="3500"></i>
     <div class="v2-grid"><div class="tl" data-at="3700"><span class="xav xa1">AS</span><small>T3</small></div><div class="tl" data-at="3700"><span class="xav xa2">MC</span><small>T1</small></div><div class="tl" data-at="3700"><span class="xav xa3">RP</span><small>Moradia</small></div><div class="tl ok" data-at="3700"><span class="xav xa4">MR</span><small>T2 ✓</small></div><div class="tl" data-at="3700"><span class="xav xa5">LF</span><small>T4</small></div><div class="tl" data-at="4380"><span class="xav xa6">CB</span><small>T3</small></div><div class="tl" data-at="4380"><span class="xav xa1">PN</span><small>T1</small></div><div class="tl" data-at="4380"><span class="xav xa2">SG</span><small>Moradia</small></div><div class="tl" data-at="4380"><span class="xav xa3">DV</span><small>T3</small></div><div class="tl" data-at="4380"><span class="xav xa4">IM</span><small>T4</small></div><div class="tl" data-at="5060"><span class="xav xa5">TR</span><small>T1</small></div><div class="tl ok" data-at="5060"><span class="xav xa6">JP</span><small>T2 ✓</small></div><div class="tl" data-at="5060"><span class="xav xa1">FA</span><small>T3</small></div><div class="tl" data-at="5060"><span class="xav xa2">BL</span><small>Moradia</small></div><div class="tl" data-at="5060"><span class="xav xa3">NC</span><small>T4</small></div><div class="tl" data-at="5740"><span class="xav xa4">HS</span><small>T1</small></div><div class="tl" data-at="5740"><span class="xav xa5">VM</span><small>T3</small></div><div class="tl" data-at="5740"><span class="xav xa6">GO</span><small>Moradia</small></div><div class="tl" data-at="5740"><span class="xav xa1">EP</span><small>T1</small></div><div class="tl ok" data-at="5740"><span class="xav xa2">AL</span><small>T2 ✓</small></div></div>
   </div>
   <div class="mv-s" data-at="8700" data-off="13200" data-still>
     <svg class="v2-ln" viewBox="0 0 300 300" aria-hidden="true"><path class="ln" data-at="9300" data-still pathLength="1" d="M150 108C150 150 55 138 55 174"/><path class="ln" data-at="9500" data-still pathLength="1" d="M150 108V174"/><path class="ln" data-at="9700" data-still pathLength="1" d="M150 108C150 150 245 138 245 174"/></svg>
-    <div class="v2-h fx dn" data-at="8900" data-still><div class="ximg"><img src="img/imovel-4.jpg" alt="" loading="lazy" onerror="this.remove()"></div><b>T2 · 385 000 €</b></div>
+    <div class="v2-h fx dn" data-at="8900" data-still><div class="ximg"><img src="img/imovel-4.webp" alt="" loading="lazy" data-cai></div><b>T2 · 385 000 €</b></div>
     <div class="pp fx" style="left:5.5em" data-at="9000" data-still><span class="xav xa4">MR<i class="ckb fx sc" data-at="10100" data-still>✓</i></span><b>Marta</b></div>
     <div class="pp fx" style="left:15em" data-at="9100" data-still><span class="xav xa6">JP<i class="ckb fx sc" data-at="10300" data-still>✓</i></span><b>João</b></div>
     <div class="pp fx" style="left:24.5em" data-at="9200" data-still><span class="xav xa2">AL<i class="ckb fx sc" data-at="10500" data-still>✓</i></span><b>Ana</b></div>
@@ -1548,7 +1560,7 @@ html.cores .palette{display:flex}
       <i class="v4-o" style="left:16%;top:30%"></i><i class="v4-o" style="left:58%;top:16%"></i><i class="v4-o" style="left:84%;top:44%"></i><i class="v4-o" style="left:22%;top:66%"></i><i class="v4-o" style="left:48%;top:60%"></i>
       <i class="v4-rp" style="left:34%;top:40%" data-at="1900"></i>
       <i class="v4-pin" style="left:34%;top:40%" data-at="1500" data-still></i>
-      <div class="v4-tag fx" style="left:calc(34% + 1.5em);top:calc(40% - 5em)" data-at="2300" data-still><div class="ximg"><img src="img/imovel-5.jpg" alt="" loading="lazy" onerror="this.remove()"></div><div><span class="xpill o">Particular</span><b>T3 · 540 000 €</b></div></div>
+      <div class="v4-tag fx" style="left:calc(34% + 1.5em);top:calc(40% - 5em)" data-at="2300" data-still><div class="ximg"><img src="img/imovel-5.webp" alt="" loading="lazy" data-cai></div><div><span class="xpill o">Particular</span><b>T3 · 540 000 €</b></div></div>
       <i class="v4-pin dn" style="left:72%;top:70%" data-at="3200" data-still></i>
       <span class="v4-dn fx" style="left:calc(72% - 10.9em);top:calc(70% - 3.4em)" data-at="3600" data-still>Baixou 16 000 €</span>
       <span class="v4-chip"><i></i>A vigiar: Cascais e Estoril</span>
@@ -1556,13 +1568,13 @@ html.cores .palette{display:flex}
   </div>
   <div class="mv-s" data-at="4700" data-off="8900">
     <div class="v4-ph"><div class="v4-sc"><i class="v4-isl"></i><b class="v4-clk">09:02</b>
-      <div class="nt2 fx dn" style="top:9.8em" data-at="5200"><div class="ximg"><img src="img/imovel-5.jpg" alt="" loading="lazy" onerror="this.remove()"></div><div><em><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>Novo de particular</em><b>T3 com jardim, Estoril</b><span>540 000 €</span></div></div>
-      <div class="nt2 fx dn" style="top:16.4em" data-at="6500"><div class="ximg"><img src="img/imovel-6.jpg" alt="" loading="lazy" onerror="this.remove()"></div><div><em><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>Baixou de preço</em><b>T2 renovado, Cascais</b><span>349 000 € <s>365 000 €</s></span></div></div>
+      <div class="nt2 fx dn" style="top:9.8em" data-at="5200"><div class="ximg"><img src="img/imovel-5.webp" alt="" loading="lazy" data-cai></div><div><em><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>Novo de particular</em><b>T3 com jardim, Estoril</b><span>540 000 €</span></div></div>
+      <div class="nt2 fx dn" style="top:16.4em" data-at="6500"><div class="ximg"><img src="img/imovel-6.webp" alt="" loading="lazy" data-cai></div><div><em><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>Baixou de preço</em><b>T2 renovado, Cascais</b><span>349 000 € <s>365 000 €</s></span></div></div>
     </div></div>
   </div>
   <div class="mv-s" data-at="8900" data-off="13700">
     <i class="v4-line"></i><i class="v4-fill" data-at="9700"></i><i class="v4-fill f2" data-at="10700"></i>
-    <div class="nd fx sc" style="left:3.6em" data-at="9200"><i></i><div class="up"><div class="ximg"><img src="img/imovel-5.jpg" alt="" loading="lazy" onerror="this.remove()"></div></div><div class="dw"><b>09:02</b><small>Publicado</small></div></div>
+    <div class="nd fx sc" style="left:3.6em" data-at="9200"><i></i><div class="up"><div class="ximg"><img src="img/imovel-5.webp" alt="" loading="lazy" data-cai></div></div><div class="dw"><b>09:02</b><small>Publicado</small></div></div>
     <div class="nd you fx sc" style="left:10.2em" data-at="10400"><i></i><div class="up"><span class="xav xa6">JL</span></div><div class="dw"><b>09:06</b><small>Você liga</small></div></div>
     <div class="nd fx sc" style="left:24.6em" data-at="12700"><i></i><div class="up"><span class="xav g1">?</span><span class="xav g2">?</span><span class="xav g3">?</span></div><div class="dw"><b>11:30</b><small>Os outros</small></div></div>
     <span class="v4-win fx sc" data-at="11400">Primeiro a ligar</span>
@@ -1597,7 +1609,7 @@ html.cores .palette{display:flex}
 <!-- FOTO: guardar uma foto sua em img/tomas.jpg (quadrada, cara bem visível). Enquanto não existir aparece a inicial. -->
 <section class="me">
   <div class="wrap">
-    <div class="me-ph"><span>T</span><img src="img/tomas.jpg" alt="Tomás Sampaio, fundador da FORMA" onerror="this.remove()"></div>
+    <div class="me-ph"><span>T</span><img src="img/tomas.webp" alt="Tomás Sampaio, fundador da FORMA" data-cai></div>
     <div class="me-txt">
       <span class="me-tag">Quem constrói o seu CRM</span>
       <h2 class="title">Sou o Tomás.</h2>
@@ -1651,7 +1663,7 @@ html.cores .palette{display:flex}
         <a class="btn btn-wa" href="https://wa.me/351968238330?text=Ol%C3%A1%20Tom%C3%A1s%2C%20vi%20a%20sua%20p%C3%A1gina%20e%20gostava%20de%20saber%20mais%20sobre%20o%20CRM." target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>Falar no WhatsApp</a>
         <a class="link-m" href="tel:+351968238330">Ou ligar 968 238 330</a>
       </div>
-      <p class="sign"><span>T<img src="img/tomas.jpg" alt="" onerror="this.remove()"></span>Fale diretamente comigo, o Tomás</p>
+      <p class="sign"><span>T<img src="img/tomas.webp" alt="" data-cai></span>Fale diretamente comigo, o Tomás</p>
     </div>
   </div>
 </section>
@@ -1681,6 +1693,16 @@ html.cores .palette{display:flex}
 </div>
 
 <script>
+// ---- só se mexe o que está à vista: fora do ecrã as animações param e os ciclos esperam pelo regresso ----
+const aVista=new WeakMap(),espera=new WeakMap();
+const vigia=new IntersectionObserver(es=>es.forEach(e=>{const v=e.isIntersecting;aVista.set(e.target,v);if(e.target.matches('header,section,footer'))e.target.classList.toggle('fora',!v);if(v){const f=espera.get(e.target);espera.delete(e.target);f&&f();}}),{rootMargin:'15% 0px'});
+document.querySelectorAll('body>header,body>section,body>footer,main>header,main>section').forEach(s=>vigia.observe(s));
+const quandoVisto=(el,f)=>{if(aVista.get(el)===false)espera.set(el,f);else f();};
+// fotografia que falte: sai, e fica a inicial que está por baixo
+document.querySelectorAll('img[data-cai]').forEach(i=>{const sai=()=>i.remove();if(i.complete&&i.currentSrc&&!i.naturalWidth)sai();else i.addEventListener('error',sai);});
+// o vídeo grande só pede a duração quando se aproxima
+document.querySelectorAll('video[controls]').forEach(v=>new IntersectionObserver((es,o)=>{if(es.at(-1).isIntersecting){o.disconnect();v.preload='metadata';}},{rootMargin:'100% 0px'}).observe(v));
+
 // ---- seletor de paletas (aparece só com ?cores no endereço) ----
 if(/[?&]cores/.test(location.search))document.documentElement.classList.add('cores');
 document.querySelectorAll('.palette button').forEach(b=>{
@@ -1705,7 +1727,7 @@ document.querySelectorAll('.palette button').forEach(b=>{
     [5600,()=>{tap.classList.add('on');send.classList.add('press')}],[5900,()=>{tap.classList.remove('on');send.classList.remove('press')}],
     [6300,()=>show(3)],[6800,()=>msgs[0].classList.add('on')],[8200,()=>msgs[1].classList.add('on')],[8900,()=>msgs[2].classList.add('on')],
     [10300,()=>{typing.style.display='none';msgs[3].classList.add('on')}],[12200,()=>show(4)],[15800,null]];
-  const run=()=>steps.forEach(([t,f])=>setTimeout(f||run,t)); run();
+  vigia.observe(root);const run=()=>steps.forEach(([t,f])=>setTimeout(f||(()=>quandoVisto(root,run)),t)); run();
 })();
 
 // ---- visuais animados (WhatsApp e agente de IA), só quando aparecem no ecrã ----
@@ -1719,12 +1741,12 @@ document.querySelectorAll('.palette button').forEach(b=>{
       else i.classList.toggle('on',on);});
     if(reduce){set(6);return;}
     const T=[[0,0],[700,1],[1500,2],[2700,3],[4300,4],[5000,5],[6300,6],[11000,-1]];
-    const loop=()=>T.forEach(([t,n])=>setTimeout(()=>n<0?loop():set(n),t)); loop();
+    vigia.observe(el);const loop=()=>T.forEach(([t,n])=>setTimeout(()=>n<0?quandoVisto(el,loop):set(n),t)); loop();
   }
   function type(el){
     const out=el.querySelector('.a-out'); const txt=out.dataset.text;
     if(reduce){out.textContent=txt;return;}
-    let i=0; const tick=()=>{ if(i<=txt.length){out.textContent=txt.slice(0,i++);setTimeout(tick,i<3?400:28+Math.random()*40);} else setTimeout(()=>{i=0;tick()},3500); }; tick();
+    let i=0; const tick=()=>{ if(i<=txt.length){out.textContent=txt.slice(0,i++);setTimeout(tick,i<3?400:28+Math.random()*40);} else setTimeout(()=>quandoVisto(el,()=>{i=0;tick()}),3500); }; vigia.observe(el); tick();
   }
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;io.unobserve(t);t.dataset.anim==='wa'?wa(t):type(t);}}),{threshold:.35});
   document.querySelectorAll('[data-anim]').forEach(el=>io.observe(el));
@@ -1743,8 +1765,9 @@ document.querySelectorAll('.palette button').forEach(b=>{
       items.forEach((it,i)=>{const dd=Math.abs(it.offsetLeft-t.offsetLeft-20-x);if(dd<best){best=dd;k=i;}});
       dots.forEach((o,i)=>o.classList.toggle('on',i===k));},{passive:true});});
   const bar=document.getElementById('sbar'),hero=document.querySelector('.hero'),fin=document.getElementById('contacto');
-  if(bar&&hero){const upd=()=>{const past=hero.getBoundingClientRect().bottom<0;const atEnd=fin&&fin.getBoundingClientRect().top<innerHeight*0.8;bar.classList.toggle('show',past&&!atEnd);};
-    addEventListener('scroll',upd,{passive:true});upd();}
+  if(bar&&hero){let past=false,atEnd=false;const upd=()=>bar.classList.toggle('show',past&&!atEnd);   // sem medir nada durante o scroll
+    new IntersectionObserver(es=>{const e=es.at(-1);past=!e.isIntersecting&&e.boundingClientRect.bottom<=0;upd();}).observe(hero);
+    if(fin)new IntersectionObserver(es=>{const e=es.at(-1);atEnd=e.isIntersecting||e.boundingClientRect.top<0;upd();},{rootMargin:'0px 0px -20% 0px'}).observe(fin);}
 })();
 
 // ---- mini-vídeos dos cartões: cada elemento com data-at entra nesse instante (ms) e sai em data-off ----
@@ -1755,8 +1778,8 @@ document.querySelectorAll('.palette button').forEach(b=>{
     if(reduce){els.forEach(e=>{if(e.hasAttribute('data-still'))e.classList.add('on');});return;}
     const loop=()=>{els.forEach(e=>e.classList.remove('on'));
       els.forEach(e=>{setTimeout(()=>e.classList.add('on'),+e.dataset.at);if(e.dataset.off)setTimeout(()=>e.classList.remove('on'),+e.dataset.off);});
-      setTimeout(loop,dur);};
-    loop();
+      setTimeout(()=>quandoVisto(root,loop),dur);};
+    vigia.observe(root); loop();
   }
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);run(e.target);}}),{threshold:.3});
   document.querySelectorAll('.mv').forEach(m=>io.observe(m));

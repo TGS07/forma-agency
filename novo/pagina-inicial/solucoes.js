@@ -20,13 +20,16 @@ const ir = () => { const c = cs.find(c => '#' + c.id === location.hash); if (!c)
 let pv = 0; via.addEventListener('scroll', () => { pv ||= requestAnimationFrame(() => { pv = 0; mexer(); }); }, { passive: true }); addEventListener('hashchange', ir); addEventListener('load', ir, { once: true });
 
 // o que fazemos: o scroll escolhe qual dos quatro está aceso
-const formas = $('#formas'), qs = $$('.quatro>li'), linha = $('#passos ol'); let pedido = 0;
+const formas = $('#formas'), quatro = $('.quatro'), qs = $$('.quatro>li'), linha = $('#passos ol'); let pedido = 0, aceso = null, altos = null;
+// a frase do que está aceso abre espaço empurrando os de baixo (translate), sem mudar a altura de nada: a página não volta a ser arrumada durante o scroll
+const medir = () => { altos = qs.map(q => q.querySelector('p').offsetHeight); aceso = null; };
 const ver = () => {
-  pedido = 0; if (!anima) return; const H = innerHeight, r = formas.getBoundingClientRect(), i = Math.floor(lim(-r.top / (r.height - H), 0, .999) * qs.length);
-  qs.forEach((q, k) => q.classList.toggle('viu', k === i && r.top < H * .5));
-  linha.style.setProperty('--l', lim((H * .82 - linha.getBoundingClientRect().top) / (H * .5)));
+  pedido = 0; if (!anima) return; const H = innerHeight, r = formas.getBoundingClientRect(), n = r.top < H * .5 ? Math.floor(lim(-r.top / (r.height - H), 0, .999) * qs.length) : -1, l = linha.getBoundingClientRect();
+  if (!altos) medir();
+  if (n !== aceso) { aceso = n; quatro.style.setProperty('--ph', (altos[n] || 0) + 'px'); qs.forEach((q, k) => { q.classList.toggle('viu', k === n); q.classList.toggle('desce', n >= 0 && k > n); }); }
+  if (l.top < H && l.bottom > 0) linha.style.setProperty('--l', lim((H * .82 - l.top) / (H * .5)));
 };
-addEventListener('scroll', () => { pedido ||= requestAnimationFrame(ver); }, { passive: true }); addEventListener('resize', () => { mexer(); ver(); }); mexer(); ver(); ir();
+addEventListener('scroll', () => { pedido ||= requestAnimationFrame(ver); }, { passive: true }); addEventListener('resize', () => { altos = null; mexer(); ver(); }); document.fonts.ready.then(() => { altos = null; ver(); }); mexer(); ver(); ir();
 
 // o plano: cada queixa escolhida entra na folha; o botão leva-o para a página de marcar conversa
 const lista = $('.plano ul'), vazio = $('.vazio'), bt = $('.plano .bt');

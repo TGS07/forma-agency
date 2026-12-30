@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "python3 novo/pagina-inicial/fonte/gerar.py && node scripts/build.mjs"
+    "build": "python3 novo/pagina-inicial/fonte/gerar.py && node scripts/build.mjs",
+    "cena": "esbuild novo/1-macbook/fonte/cena.js --bundle --minify --format=esm --outfile=novo/1-macbook/lib/cena.js",
+    "imagens": "node scripts/imagens.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.24.0"
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6",
+    "three": "^0.188.0"
   }
 }

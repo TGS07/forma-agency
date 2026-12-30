@@ -27,14 +27,17 @@ const fita = document.querySelector('.fita ul'); if (fita && matchMedia('(prefer
 // Barra do topo: clara quando o que está por baixo é claro
 const barra = document.querySelector('#barra'), raiz = document.documentElement, abre = document.querySelector('#abreMenu'), menu = document.querySelector('#menu'), final = document.querySelector('#final'), seccoes = [...document.querySelectorAll('main>section,#rodape')];
 const ligacoes = [...document.querySelectorAll('.direita nav a')], zonas = ligacoes.map(a => a.getAttribute('href')[0] === '#' ? document.querySelector(a.hash) : null);
-let pedido = 0;
+// as posições ficam guardadas e só se medem outra vez quando a página muda de tamanho
+let pedido = 0, lugar = null; const onde = s => { let r = lugar.get(s); if (!r) { const q = s.getBoundingClientRect(); lugar.set(s, r = { top: q.top + scrollY, bottom: q.bottom + scrollY }); } return r; };
 const ver = () => {
-  pedido = 0; const anima = raiz.classList.contains('anima') && !!final, sob = seccoes.findLast(s => s.getBoundingClientRect().top < 40) || seccoes[0], claro = sob.hasAttribute('data-claro');
-  barra.classList.toggle('clara', claro); barra.classList.toggle('andou', anima ? sob.id === 'topo' && final.getBoundingClientRect().top < innerHeight || seccoes.at(-1).getBoundingClientRect().top < innerHeight - 60 : scrollY > 60);
-  const i = zonas.findLastIndex((z, k) => k && z && z.getBoundingClientRect().top < innerHeight * .4);
-  ligacoes.forEach((a, k) => k === i && zonas[i].getBoundingClientRect().bottom > 80 ? a.setAttribute('aria-current', 'true') : a.getAttribute('aria-current') !== 'page' && a.removeAttribute('aria-current'));
+  lugar ||= new Map(); const y = scrollY, topo = s => onde(s).top - y;
+  pedido = 0; const anima = raiz.classList.contains('anima') && !!final, sob = seccoes.findLast(s => topo(s) < 40) || seccoes[0], claro = sob.hasAttribute('data-claro');
+  barra.classList.toggle('clara', claro); barra.classList.toggle('andou', anima ? sob.id === 'topo' && topo(final) < innerHeight || topo(seccoes.at(-1)) < innerHeight - 60 : y > 60);
+  const i = zonas.findLastIndex((z, k) => k && z && topo(z) < innerHeight * .4);
+  ligacoes.forEach((a, k) => k === i && onde(zonas[i]).bottom - y > 80 ? a.setAttribute('aria-current', 'true') : a.getAttribute('aria-current') !== 'page' && a.removeAttribute('aria-current'));
 };
 addEventListener('scroll', () => { pedido ||= requestAnimationFrame(ver); }, { passive: true }); addEventListener('resize', () => { pedido ||= requestAnimationFrame(ver); }); document.addEventListener('cenas', () => { cancelAnimationFrame(pedido); ver(); }); ver();
+const mudou = new ResizeObserver(() => { lugar = null; pedido ||= requestAnimationFrame(ver); }); mudou.observe(document.body); seccoes.forEach(s => mudou.observe(s));
 const menuAberto = sim => { raiz.classList.toggle('menu', sim); menu.inert = !sim; abre.setAttribute('aria-expanded', sim); abre.setAttribute('aria-label', raiz.lang === 'en' ? sim ? 'Close menu' : 'Open menu' : sim ? 'Fechar menu' : 'Abrir menu'); };
 abre.addEventListener('click', () => menuAberto(!raiz.classList.contains('menu')));
 document.querySelector('#fundoMenu').addEventListener('click', () => menuAberto(false));

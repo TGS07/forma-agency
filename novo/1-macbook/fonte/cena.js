@@ -1,5 +1,5 @@
-// Cena 3D da proposta 1 (three.js r188). Depois de mexer aqui, voltar a gerar lib/cena.js: ver refazer.sh
-import { WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, Mesh, PlaneGeometry, BoxGeometry, MeshBasicMaterial, MeshStandardMaterial, ShaderMaterial, AdditiveBlending, Color, TextureLoader, CanvasTexture, VideoTexture, DirectionalLight, SRGBColorSpace, NoColorSpace, ACESFilmicToneMapping, BackSide, DoubleSide, Vector3, Vector4, Quaternion, Euler, Box3 } from 'three';
+// Cena 3D da proposta 1 (three.js r188). Depois de mexer aqui: npm run cena
+import { WebGLRenderer, Scene, PerspectiveCamera, PMREMGenerator, Mesh, PlaneGeometry, BoxGeometry, MeshBasicMaterial, MeshStandardMaterial, ShaderMaterial, AdditiveBlending, Color, TextureLoader, CanvasTexture, VideoTexture, DirectionalLight, SRGBColorSpace, NoColorSpace, Texture, ACESFilmicToneMapping, BackSide, DoubleSide, FrontSide, Vector3, Vector4, Quaternion, Euler, Box3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 
@@ -29,11 +29,12 @@ gl_FragColor=vec4(p*l,1.);}`;
 // As outras aberturas (img/aberturas): N-antes passa a N-foto segundo o N-mapa (R: hora de acender, G: céu, B: água).
 // farol: x, y e se roda. deriva: as nuvens andam. propria: a foto fica na ficha; senão, encolhe e transforma-se na casa da ficha.
 const CASA = `uniform sampler2D antes,mapa;uniform vec3 farol;uniform float deriva;
-vec3 par(sampler2D s,vec2 w,vec2 d,float a,float b){return deriva<.5?texture2D(s,w,-.5).rgb:mix(texture2D(s,w+d*(a-.5),-.5).rgb,texture2D(s,w+d*(b-.5),-.5).rgb,abs(a*2.-1.));}
+vec3 par(sampler2D s,vec2 w,vec2 d,float a,float b,vec2 gx,vec2 gy){return deriva<.5||d.x<.00002?textureGrad(s,w,gx,gy).rgb:mix(textureGrad(s,w+d*(a-.5),gx,gy).rgb,textureGrad(s,w+d*(b-.5),gx,gy).rgb,abs(a*2.-1.));}
 vec3 casa(vec2 w){vec4 mp=texture2D(mapa,w);float k=t*.04;vec2 d=vec2(.03,.003)*mp.g;
 w+=mp.b*vec2(sin(w.y*240.+t*1.5+sin(w.x*34.+t*.6)*1.6)*.0010,sin(w.y*150.-t*1.2+w.x*26.)*.0008);
-vec3 c=par(foto,w,d,fract(k),fract(k+.5));
-if(luz<.999)c=mix(par(antes,w,d,fract(k),fract(k+.5)),c,smoothstep(mp.r,mp.r+.3,luz));
+vec2 gx=dFdx(w)*.7071,gy=dFdy(w)*.7071;float acesa=luz<.999?smoothstep(mp.r,mp.r+.3,luz):1.;
+vec3 c=acesa>.0?par(foto,w,d,fract(k),fract(k+.5),gx,gy):vec3(0.);
+if(acesa<1.)c=mix(par(antes,w,d,fract(k),fract(k+.5),gx,gy),c,acesa);
 if(farol.z>.0){float on=smoothstep(.72,1.,luz),g=t*.55;vec2 p=(w-farol.xy)*vec2(1.5,1.);float dl=length(p);vec3 am=vec3(1.,.88,.62);
 for(int i=0;i<2;i++){float a=g+float(i)*3.14159,co=cos(a),si=sin(a),x=p.x*sign(co),L=.12+1.25*abs(co),mei=.0035+x*(.030+.022*max(si,0.)),y=p.y-x*.05*si;
 float fx=step(0.,x)*(1.-smoothstep(.0,L,x))*exp(-pow(y/mei,2.)*1.4)*smoothstep(.02,.35,abs(co));c+=am*fx*.55*on*mp.g;}
@@ -50,13 +51,18 @@ export async function criar(canvas, { base, final, ficha, avisado, foto, abertur
   r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.08; r.setClearColor(0x0e0e0c, 1); r.autoClear = false;
   const cena = new Scene(), cam = new PerspectiveCamera(FOV, 1, .05, 60), camF = new PerspectiveCamera(FOV, 1, .05, 60), tl = new TextureLoader();
   // leve (telemóvel): as imagens entram na placa gráfica do tamanho a que lá se veem, e não do tamanho do computador
+  // Fora do Safari e do Firefox a imagem é aberta fora do fio principal; e cada uma entra na placa gráfica à vez, para o carregamento não parar a página
+  const solta = typeof createImageBitmap === 'function' && /chrom(e|ium)\//i.test(navigator.userAgent); let vez = Promise.resolve();
+  const abrir = async u => { if (solta) try { const q = await fetch(u); if (q.ok) { const t = new Texture(await createImageBitmap(await q.blob(), { premultiplyAlpha: 'none' })); t.needsUpdate = true; return t; } } catch {} return tl.loadAsync(u); };
+  const entrar = t => (vez = vez.then(() => new Promise(ok => setTimeout(() => { r.initTexture(t); ok(); }, 0))));
   const tex = async (u, cor = NoColorSpace, max = 1240) => {
-    const t = await tl.loadAsync(u), i = t.image, k = leve ? max / Math.max(i.width, i.height) : 1; t.colorSpace = cor; t.anisotropy = leve ? 2 : 8;
+    const t = await abrir(u), i = t.image, k = leve ? max / Math.max(i.width, i.height) : 1; t.colorSpace = cor; t.anisotropy = leve ? 2 : 8;
     if (k < 1) { const z = document.createElement('canvas'); z.width = Math.round(i.width * k); z.height = Math.round(i.height * k); const c = z.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, z.width, z.height); t.image = z; t.onUpdate = () => { t.onUpdate = null; z.width = z.height = 0; }; }   // já na placa gráfica, a cópia larga-se: no Safari ocupava o dobro
     return t;
   };
+  const sufixo = leve ? '-t.webp' : '.webp';                         // versões pequenas: npm run imagens
   const draco = new DRACOLoader().setDecoderPath(base + 'lib/draco/'), gl = new GLTFLoader().setDRACOLoader(draco);
-  const [glb, mesaT, ao, letras, finalT, convT, avT, fichaT, avisT, fotoT, abT, onde] = await Promise.all([gl.loadAsync(base + 'modelo/cena.glb'), tex(base + 'modelo/secretaria.webp', SRGBColorSpace, 1024), tex(base + 'modelo/ao.webp', NoColorSpace, 1024), tex(base + 'modelo/teclado.webp', SRGBColorSpace, 1536), tex(final), Promise.all(conversa.map(u => tex(u, NoColorSpace, 1566))), Promise.all(aviso.map(u => tex(u, NoColorSpace, 1566))), tex(ficha), tex(avisado), tex(foto, NoColorSpace, 1800), abertura ? Promise.all([tex(abertura.antes, NoColorSpace, 1800), tex(abertura.mapa)]) : [], fetch(base + 'img/foto.json').then(r => r.json())]);
+  const [glb, mesaT, ao, letras, finalT, convT, avT, fichaT, avisT, fotoT, abT, onde] = await Promise.all([gl.loadAsync(base + 'modelo/cena.glb'), tex(base + 'modelo/secretaria' + sufixo, SRGBColorSpace, 1024), tex(base + 'modelo/ao' + sufixo, NoColorSpace, 1024), tex(base + 'modelo/teclado' + sufixo, SRGBColorSpace, 1536), final ? tex(final) : null, Promise.all(conversa.map(u => tex(u, NoColorSpace, 1566))), Promise.all(aviso.map(u => tex(u, NoColorSpace, 1566))), tex(ficha), tex(avisado), tex(foto, NoColorSpace, 1800), abertura ? Promise.all([tex(abertura.antes, NoColorSpace, 1800), tex(abertura.mapa)]) : [], fetch(base + 'img/foto.json').then(r => r.json())]);
   draco.dispose(); mesaT.flipY = ao.flipY = letras.flipY = false;
 
   // estúdio: painéis de luz só para os reflexos
@@ -68,21 +74,23 @@ export async function criar(canvas, { base, final, ficha, avisado, foto, abertur
 
   const g = glb.scene; cena.add(g); g.updateMatrixWorld(true);
   const ecraMat = (a, b) => new ShaderMaterial({ uniforms: { a: { value: a }, b: { value: b }, m: { value: 0 }, l: { value: 1 }, foto: { value: fotoT }, f: { value: 1 }, t: { value: 0 }, r: { value: new Vector4(...onde) }, temFoto: { value: 0 }, luz: { value: 1 }, n: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, toneMapped: false });
-  for (const x of [finalT, fichaT, avisT, fotoT, ...abT, ...convT, ...avT]) x.flipY = false;
+  const ecras = [fichaT, avisT, fotoT, ...abT, ...convT, ...avT]; if (finalT) ecras.push(finalT); for (const x of ecras) x.flipY = false;
+  for (const x of [mesaT, ao, letras, ...ecras]) await entrar(x);
   let pc, tel, telEcra, mesaM;
   g.traverse(o => {
     if (o.name === 'telemovel') tel = o;
     if (!o.isMesh) return;
-    const nome = o.material.name;
+    const nome = o.material.name; if (/^(aluminio|borracha|tecla|vidro|sulco|caneta|trackpad|aco|costas|antena)$/.test(nome)) o.material.side = FrontSide;   // o avesso das peças fechadas nunca se vê
     if (nome === 'madeira') o.material = mesaM = new MeshBasicMaterial({ map: mesaT, toneMapped: false, transparent: true, depthWrite: false }), o.renderOrder = -2, mesaM;
     else if (nome === 'letras') o.material = new MeshBasicMaterial({ map: letras, transparent: true, opacity: .85, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 });
     else if (nome === 'ecra') { if (o.name.startsWith('ecra_pc')) pc = o; else telEcra = o; }
     else if (o.geometry.attributes.uv && o.parent !== tel && !o.parent?.name.startsWith('telemovel')) { o.material.aoMap = ao; if (nome === 'aluminio' || nome === 'trackpad') o.material.color.multiplyScalar(.66); if (nome === 'tecla') o.material.envMapIntensity = .45; o.material.needsUpdate = true; }
   });
   // vidro por cima dos ecrãs: só acrescenta o reflexo do estúdio, e apaga-se quando o ecrã fica de frente
-  const vidro = de => { const v = new Mesh(de.geometry, new MeshStandardMaterial({ color: 0, roughness: .06, metalness: 0, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); v.renderOrder = 3; de.add(v); return v.material; };
+  const vidro = de => { const v = new Mesh(de.geometry, new MeshStandardMaterial({ color: 0, roughness: .06, metalness: 0, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); v.renderOrder = 3; de.add(v); return v; };
+  const brilho = (v, o) => { v.material.opacity = o; v.visible = o > .002; };   // reflexo a zero não se desenha: custava um ecrã inteiro de luz para nada
   const mPc = pc.material = ecraMat(fichaT, avisT), vPc = vidro(pc);
-  mPc.uniforms.temFoto.value = 1;
+  mPc.uniforms.temFoto.value = 1; pc.renderOrder = -5;   // o ecrã desenha-se primeiro: o portátil que fica tapado por trás dele já não gasta placa gráfica
   let filme;
   if (abertura) {
     mPc.fragmentShader = troca(FRAG);
@@ -99,7 +107,7 @@ export async function criar(canvas, { base, final, ficha, avisado, foto, abertur
   // o da secretária fica apagado; os da segunda secção são cópias, cada uma com o seu ecrã
   telEcra.visible = false;
   const frente = new Scene(); frente.environment = cena.environment; frente.environmentIntensity = 2.1; // passagem à parte, sempre à frente da secretária
-  const naMao = lista => { const o = tel.clone(true); frente.add(o); let e; o.traverse(x => { if (x.name === telEcra.name) e = x; }); e.visible = true; e.material = ecraMat(lista[0], lista[0]); o.visible = false; return { o, m: e.material, v: vidro(e), lista }; };
+  const naMao = lista => { const o = tel.clone(true); frente.add(o); let e; o.traverse(x => { if (x.name === telEcra.name) e = x; }); e.visible = true; e.material = ecraMat(lista[0], lista[0]); e.renderOrder = -5; o.visible = false; return { o, m: e.material, v: vidro(e), lista }; };
   const maos = { A: naMao(convT), B: naMao(avT) };
   const luzTel = new DirectionalLight('#fff1e2', 0); luzTel.position.set(4, 7, 9); frente.add(luzTel);
 
@@ -134,11 +142,11 @@ export async function criar(canvas, { base, final, ficha, avisado, foto, abertur
         h.o.position.set((c.x - W / 2) * u, -(c.y - H / 2) * u, -z).add(p2.set(0, 0, -.0436).applyQuaternion(q2));
         h.o.scale.copy(escala); h.o.scale.z *= c.est || 1;
         const i = Math.min(h.lista.length - 1, Math.floor(c.p)), U = h.m.uniforms; U.a.value = h.lista[i]; U.b.value = h.lista[Math.min(h.lista.length - 1, i + 1)]; U.m.value = c.p - i; U.l.value = c.l ?? 1;
-        h.v.opacity = .75 * livre;
+        brilho(h.v, .75 * livre);
       }
       luzTel.intensity = 1.3;
-      const P = mPc.uniforms, fim = s.claro > 0; P.a.value = fim ? avisT : fichaT; P.b.value = fim ? finalT : avisT; P.m.value = fim ? s.claro : s.avisado; P.f.value = s.foto; P.t.value = tempo; P.luz.value = s.acende; P.n.value = s.recorte; if (abertura?.ficha) P.temFoto.value = fim ? 1 - s.claro : 1;
-      vPc.opacity = .5 * Math.min(1, Math.abs(s.az) / 12);
+      const P = mPc.uniforms, fim = s.claro > 0; P.a.value = fim ? avisT : fichaT; P.b.value = fim && finalT || avisT; P.m.value = fim ? s.claro : s.avisado; P.f.value = s.foto; P.t.value = tempo; P.luz.value = s.acende; P.n.value = s.recorte; if (abertura?.ficha) P.temFoto.value = fim ? 1 - s.claro : 1;
+      brilho(vPc, .5 * Math.min(1, Math.abs(s.az) / 12));
       mesaM.opacity = 1 - s.fundo; sombra.visible = s.fundo < .5; const tapa = leve && !s.recorte && s.hs >= H; if (tapa !== so) { so = tapa; for (const o of resto) o.visible = !so; } if (so) sombra.visible = false; r.clear(); if (s.fundo < 1) r.render(cena, cam);
       if (maos.A.o.visible || maos.B.o.visible) { r.clearDepth(); r.render(frente, camF); } api.sujo = false;
     },

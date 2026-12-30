@@ -1,7 +1,7 @@
 // A fotografia de abertura: villa ao pôr do sol. Começa na hora azul e a luz do sol entra pelo horizonte (ver 1-macbook/fonte/aberturas.py).
 (() => {
 const D = new URL('../1-macbook/img/aberturas/2-', document.currentScript.src).href, raiz = document.documentElement, foco = .4;
-window.ABERTURA = { foco, deriva: 1, dura: 3.6, foto: D + 'foto.webp', fotoTel: D + 'foto-tel.webp', antes: D + 'antes.webp', mapa: D + 'mapa.webp', ficha: D + 'ficha.webp' };
+window.ABERTURA = { foco, deriva: 1, dura: 3.6, foto: D + 'foto.webp', fotoTel: D + 'foto-tel.webp', antes: D + 'antes.webp', antesTel: D + 'antes-t.webp', mapa: D + 'mapa.webp', ficha: D + 'ficha.webp' };
 // a imagem parada fica exatamente onde a cena a vai desenhar, para entrar sem saltos
 // a barra do browser a aparecer também conta como mudança de tamanho: nesse caso as medidas são as mesmas e não se mexe em nada
 const regua = raiz.appendChild(document.createElement('div')); regua.style.cssText = 'position:fixed;top:0;height:100lvh;visibility:hidden;pointer-events:none'; let medida = '';
