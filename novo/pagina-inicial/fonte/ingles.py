@@ -130,6 +130,7 @@ def gerar(P,paginas,pt,en,V):
         return '<script type="application/ld+json">'+s.replace('"url": "https://formaagency.pt/crm"','"url": "https://formaagency.pt/en/crm"').replace('"url": "https://formaagency.pt/automacoes-imobiliarias"','"url": "https://formaagency.pt/en/crm"').replace('"item": "https://formaagency.pt/contacto"','"item": "https://formaagency.pt/en/contact"').replace('"item": "https://formaagency.pt/privacidade"','"item": "https://formaagency.pt/en/privacy"').replace('"item": "https://formaagency.pt/solucoes"','"item": "https://formaagency.pt/en/solutions"')+'</script>'
     for n,x in paginas.items():
         x=re.sub(r'<!-- (?:POR PREENCHER|CÓPIA).*?-->','',x)
+        x=re.sub(r'<a href="(?:crm-imobiliario|crm-consultores-imobiliarios|automacoes-imobiliarias)\.html">[^<]*</a>','',x)   # só existem em português
         partes=re.split(r'(<script.*?</script>|<style.*?</style>|<!--.*?-->|<[^>]+>)',x,flags=re.S); s=''
         for p in partes:
             if p.startswith('<script type="application/ld+json">'): s+=re.sub(r'<script type="application/ld\+json">(.*?)</script>',ld,p,flags=re.S)

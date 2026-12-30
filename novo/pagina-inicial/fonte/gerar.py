@@ -104,7 +104,7 @@ paginas={
  'privacidade':pagina('privacidade','Política de Privacidade | FORMA','Que dados a FORMA recolhe neste site, para que servem e como os pode pedir, corrigir ou apagar.',(F/'privacidade.html').read_text().strip(),[f'pagina.js?v={V}'],'Política de privacidade')}
 guia=lambda nome,titulo,desc,curto,servico=None:pagina(nome,titulo,desc,(F/f'{nome}.html').read_text().strip(),[f'guias.js?v={V}',f'pagina.js?v={V}'],curto,servico,True)
 guias={
- 'crm-imobiliario':guia('crm-imobiliario','CRM Imobiliário: O Que É e Como Escolher | FORMA','O que faz um CRM imobiliário, como se compara com o Excel e cinco perguntas para escolher o certo para a sua agência ou para si.','CRM imobiliário'),
+ 'crm-imobiliario':guia('crm-imobiliario','CRM Imobiliário: O Que É e Como Escolher | FORMA','O que faz um CRM imobiliário, quando deixa de chegar o Excel e cinco perguntas para escolher o certo para a sua agência.','CRM imobiliário'),
  'crm-consultores-imobiliarios':guia('crm-consultores-imobiliarios','CRM para Consultores Imobiliários | FORMA','Um CRM feito para si: responde às leads enquanto está numa visita, cruza imóveis com compradores e lembra-o a quem ligar. Conversa gratuita.','CRM para consultores imobiliários','CRM para consultores imobiliários'),
  'automacoes-imobiliarias':guia('automacoes-imobiliarias','Automações para Imobiliárias: Leads e Visitas | FORMA','Automações para imobiliárias: resposta a leads em menos de 1 minuto, lembretes de visita, seguimento e relatórios ao proprietário. Veja exemplos.','Automações para imobiliárias','Automações para imobiliárias')}
 for n,x in {**paginas,**guias}.items(): (P/f'{n}.html').write_text(x)

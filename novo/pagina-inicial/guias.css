@@ -6,7 +6,6 @@
 .guia .g h3{font:500 clamp(20px,1.6vw,27px)/1.25 var(--titulo);letter-spacing:-.022em;text-wrap:balance}
 .guia .g p,.guia dd{line-height:1.5;text-wrap:pretty}
 .guia .preto .ponto{background:var(--cobre)}.guia .g p a{color:var(--castanho)}
-.guia .abre{margin-top:20px;max-width:34em;font-size:clamp(18px,1.4vw,21px)}
 
 /* abertura: a cena enche o ecrã, o texto fica à esquerda (no telemóvel, por cima) */
 .guia #abrir{display:flex;align-items:center;min-height:100svh;padding:clamp(84px,12svh,120px) var(--lado) clamp(28px,6svh,64px);overflow:hidden;isolation:isolate}
@@ -18,7 +17,6 @@
 .guia .par{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:clamp(26px,5svh,46px)}.guia :is(#abrir,#ultimo) .par .bt{margin:0;background:var(--cobre);color:var(--preto)}.guia #abrir .bt{min-height:60px;padding:0 32px}@media(hover:hover){.guia :is(#abrir,#ultimo) .par .bt:hover{background:#d9a77f}}
 .guia .liga{padding:10px 0;color:inherit;text-underline-offset:6px;text-decoration-thickness:1px}
 .guia #ultimo .par{margin-top:6px}.outras{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:clamp(20px,5vh,50px);font-size:16px}.outras a{padding:10px 0;color:#fffaf2cc;text-decoration:none}@media(hover:hover){.outras a:hover{color:var(--claro);text-decoration:underline;text-underline-offset:6px}}
-.tel{border-radius:clamp(30px,3vw,46px);box-shadow:0 0 0 7px #0e0e0c,0 0 0 8px #6b675f,0 50px 80px -20px #000000b3}
 
 /* texto a duas colunas */
 .lados{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(40px,6vw,110px);align-items:start}
@@ -30,7 +28,7 @@
 .guia .grelha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(30px,5vh,52px) clamp(24px,3.4vw,60px);margin-top:clamp(40px,7vh,76px)}
 .grelha li{padding-top:20px;border-top:1px solid #0e0e0c33}.preto .grelha li{border-color:#fffaf240}.guia .grelha p{margin-top:10px;font-size:17px}
 .guia .contas{counter-reset:n}.contas li{counter-increment:n;display:grid;grid-template-columns:2.2em minmax(0,1fr);padding:24px 0;border-top:1px solid #fffaf233}.contas li:last-child{border-bottom:1px solid #fffaf233}
-.contas li::before{content:counter(n);grid-row:span 2;font:500 clamp(20px,1.6vw,27px)/1.25 var(--titulo);color:#d9a77f}.guia .contas p{margin-top:8px;color:#fffaf2cc}
+.contas li::before{content:counter(n);font:500 clamp(20px,1.6vw,27px)/1.25 var(--titulo);color:#d9a77f}
 
 /* comparações: tabela no computador, blocos no telemóvel */
 .compara{width:100%;margin-top:clamp(36px,6vh,64px);border-collapse:collapse;table-layout:fixed;text-align:left;font-size:17px;line-height:1.45}
@@ -39,24 +37,14 @@
 .compara :is(th,td):last-child{padding-left:24px;background:#fffaf2}.compara thead th:last-child{padding-top:20px;border-radius:18px 18px 0 0}.compara tbody tr:last-child td:last-child{border-radius:0 0 18px 18px;border-bottom-color:#0000}
 .troca td{font-size:clamp(17px,1.4vw,21px)}.troca td:first-child{color:#0e0e0cb8}
 
-/* caso, telemóvel e conversa */
-.caso{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(40px,6vw,110px);align-items:center}
-.filme{position:relative;overflow:hidden;aspect-ratio:1/1.02;border-radius:clamp(18px,1.6vw,28px)}
-.claro-tel{background:linear-gradient(160deg,#cdb591,#94734d)}.claro-tel .tel{position:absolute;left:50%;top:10%;width:min(58%,330px);height:auto;translate:-50% 0}
-.guia .caso h2{font-size:clamp(36px,3.7vw,64px)}.guia .caso h2+p{margin-top:24px}.guia .caso p{max-width:34em}
-.guia .quem{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:16px}.quem img{width:52px;height:52px;border-radius:50%;object-fit:cover}.quem b{display:block;font-weight:500}.guia .caso .exemplo{margin-top:26px}
-.guia .pontos{margin:22px 0}.pontos li{padding:13px 0;border-top:1px solid #0e0e0c2e;font-weight:500}.pontos li:last-child{border-bottom:1px solid #0e0e0c2e}
+/* quem já usa */
+.guia .quem{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:16px}.quem img{width:52px;height:52px;border-radius:50%;object-fit:cover}.quem b{display:block;font-weight:500}
 .guia .voz h2{font:500 clamp(17px,1.3vw,21px)/1.35 Geist,sans-serif;letter-spacing:-.01em;color:#d9a77f}.guia .voz blockquote{margin-top:24px;max-width:21em;font:500 clamp(30px,3.9vw,66px)/1.14 var(--titulo);letter-spacing:-.04em;text-wrap:balance}.guia .voz .quem{margin-top:36px}
-
-/* automações por momento */
-.fases{margin-top:clamp(36px,6vh,64px)}.fases>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px clamp(40px,6vw,110px);padding:30px 0;border-top:1px solid #0e0e0c2e}.fases>div:last-child{border-bottom:1px solid #0e0e0c2e}
-.guia .fases h3{font-size:clamp(24px,2.2vw,38px);letter-spacing:-.035em}.fases dt{font-weight:500}.guia .fases dd{color:#0e0e0cc7}.fases dd+dt{margin-top:20px}
 
 .guia .g a:focus-visible{outline:3px solid var(--castanho);outline-offset:3px;border-radius:4px}
 
 @media(max-width:859px){
-  .lados,.caso,.fases>div,.guia .grelha{grid-template-columns:minmax(0,1fr)}
-  .tel{border-radius:30px;box-shadow:0 0 0 5px #0e0e0c,0 0 0 6px #6b675f,0 40px 60px -20px #000000b3}
+  .lados,.guia .grelha{grid-template-columns:minmax(0,1fr)}
   .compara,.compara :is(tbody,tr,th,td){display:block}.compara thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .compara :is(th,td),.compara tbody tr:last-child>*{border:0;padding:0}.compara tr{padding:22px 0;border-top:1px solid #0e0e0c2e}.compara tbody th{font:500 21px/1.25 var(--titulo);letter-spacing:-.022em}
   .compara td{margin-top:12px}.compara td::before{content:attr(data-c);display:block;font-size:15px;color:#0e0e0cb8}
