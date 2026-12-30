@@ -61,6 +61,7 @@ h1,h2,#balao b{font-family:var(--titulo);font-weight:500;letter-spacing:-.04em}
 #texto>.titulo{width:auto;padding:0}
 #texto .bt{min-height:60px;padding:0 32px;background:var(--cobre);color:var(--preto)}@media(hover:hover){#texto .bt:hover{background:#d9a77f}}
 
+@media(max-width:859px){html:not(.menu) #barra.clara{background:#f4f1ebf5;-webkit-backdrop-filter:none;backdrop-filter:none}#cookies{background:#141412f7;-webkit-backdrop-filter:none;backdrop-filter:none}}   /* no telemóvel o desfoque tinha de ser refeito a cada movimento do dedo */
 @media(max-width:1023px){.direita nav{display:none}}
 @media(max-width:767px){.falar,#barra .idioma{display:none}#barra{padding-block:10px}
 }

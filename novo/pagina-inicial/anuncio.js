@@ -33,11 +33,11 @@ v.addEventListener('ended', () => { comSom = false; v.loop = true; parou = true;
 estado();
 
 // A luz do vídeo espalha-se pelo fundo: poucos pontos, esticados, a mudar devagar para não dar clarões
-let antes = 0, quadro = 0;
-function pintar(agora = 0) {
-  cancelAnimationFrame(quadro); if (!aVista || !raiz.classList.contains('anima')) return;
-  if (agora - antes > 60 && v.readyState > 1) { antes = agora; tinta.globalAlpha = .1; tinta.drawImage(v, 0, 0, luz.width, luz.height); tinta.globalCompositeOperation = 'multiply'; tinta.fillStyle = '#ffd9b8'; tinta.fillRect(0, 0, luz.width, luz.height); tinta.globalCompositeOperation = 'source-over'; }
-  if (!v.paused || v.readyState < 2) quadro = requestAnimationFrame(pintar);
+let quadro = 0, rolou = -1e3; addEventListener('scroll', () => { rolou = performance.now(); }, { passive: true });   // durante o scroll a luz fica como está
+function pintar() {
+  clearTimeout(quadro); if (!aVista || !raiz.classList.contains('anima')) return;
+  if (v.readyState > 1 && performance.now() - rolou > 120) { tinta.globalAlpha = .15; tinta.drawImage(v, 0, 0, luz.width, luz.height); tinta.globalCompositeOperation = 'multiply'; tinta.fillStyle = '#ffd9b8'; tinta.fillRect(0, 0, luz.width, luz.height); tinta.globalCompositeOperation = 'source-over'; }
+  if (!v.paused || v.readyState < 2) quadro = setTimeout(pintar, 100);
 }
 v.addEventListener('playing', () => pintar());
 })();

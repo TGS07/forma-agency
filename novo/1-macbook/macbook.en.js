@@ -2,6 +2,7 @@
 (() => {
 const $ = s => document.querySelector(s);
 let mexeu = false;
+const dedo = matchMedia('(pointer: coarse)').matches;                   // com o dedo o scroll já é suave: a cena segue-o ao pixel, sem atraso
 const palco = $('#palco'), texto = $('#texto'), crm = $('#crm'), janela = $('#janela'), el = $('#fc');
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -22,7 +23,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
   // PASSO: quanto se anda (em % da altura da janela) por cada unidade da linha de tempo
   const PASSO = tel ? 36 : 38, FIM = tel ? 15.2 : 17.4, SOBE = FIM - 100 / PASSO;
   raiz.style.setProperty('--alt', FIM * PASSO + 100); raiz.classList.add('anima');
-  let cena, morto = false, desenho;
+  let cena, morto = false, desenho, rolou = -1e3;
   const mao = o => ({ ver: 0, w: 100, x: 0, y: 0, yaw: 0, pitch: 0, roll: 0, p: 0, l: 1, est: 1, vivo: 1, ...o });
   const m = {}, s = { az: 0, el: 18, tx: 0, ty: 0, tz: 0, foto: 0, avisado: 0, claro: 0, recorte: 0, fundo: 0, acende: scrollY > 40 ? 1 : 0, rx: 0, ry: 0, A: mao(), B: mao() };
 
@@ -61,7 +62,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
 
   const tl = gsap.timeline({
     defaults: { ease: 'sine.inOut' },
-    scrollTrigger: { trigger: '#topo', start: 'top top', end: 'bottom bottom', scrub: .5, invalidateOnRefresh: true, onRefreshInit: medir },
+    scrollTrigger: { trigger: '#topo', start: 'top top', end: 'bottom bottom', scrub: dedo ? true : .15, invalidateOnRefresh: true, onRefreshInit: medir, onUpdate: () => { if (dedo) { rolou = performance.now(); passo(gsap.ticker.time, true); } } },
     onUpdate: estado,
   });
   const entra = (q, t) => tl.fromTo(q, { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: .7, ease: 'power2.out' }, t);
@@ -129,24 +130,35 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
     if (t >= troca !== chegou) { chegou = t >= troca; if (chegou) explicar(mexeu ? demo.vista : 'demo', !mexeu || !tel); }
     if (tel && (t < troca || t > fimMexer + .15)) $('#balao')?.classList.remove('visto');   // ao voltar para trás a etiqueta não fica esquecida
     else if (tel && !mexeu) $('#balao')?.classList.add('visto');
-    crm.inert = t < troca + (tel ? .35 : .15) || t > fimMexer + .3; if (cena) cena.sujo = true;
+    const quieto = t < troca + (tel ? .35 : .15) || t > fimMexer + .3; if (crm.inert !== quieto) crm.inert = quieto;
+    const parte = t > fimMexer - .2 ? 'transform' : ''; if (crm.style.willChange !== parte) crm.style.willChange = parte;   // ao sair do ecrã anda numa camada só, sem voltar a ser pintado
+    if (cena) cena.sujo = true;
   }
   estado();
 
   const alvo = { x: 0, y: 0 }, rato = e => { if (e.pointerType === 'mouse') { alvo.x = e.clientX / innerWidth * 2 - 1; alvo.y = e.clientY / innerHeight * 2 - 1; } };
   addEventListener('pointermove', rato, { passive: true });
-  const passo = seg => {
+  function passo(seg, scroll) {
+    if (!scroll && performance.now() - rolou < 80 && !cena?.sujo) return;   // durante o scroll desenha-se uma vez por imagem, já na posição certa
     if (!cena || tl.scrollTrigger.progress === 1 && !cena.sujo) return;
     if (Math.abs(alvo.x - s.rx) + Math.abs(alvo.y - s.ry) > .004) { s.rx += (alvo.x - s.rx) * .06; s.ry += (alvo.y - s.ry) * .06; if (s.A.ver || s.B.ver) cena.sujo = true; }
     if (cena.sujo || s.foto < .97) cena.desenhar(s, seg);             // as nuvens só mexem enquanto se veem
     const f = cena.filme; if (f) { const ve = s.foto < .97 && !document.hidden; if (ve === f.paused) ve ? f.play().catch(() => {}) : f.pause(); }
-  };
+  }
   (async () => {
     const { criar } = await import(BASE + 'lib/cena.js?v=2');
     if (morto) return;
-    const c = await criar(tela, { base: BASE, final: img('ecra-' + (tel ? 'largo' : desenho)), ficha: img('ecra-ficha'), avisado: img('ecra-avisado'), foto: AB ? tel ? AB.fotoTel : AB.foto : img(tel ? 'casa-tel' : 'casa'), abertura: AB && { ...AB, filme: tel ? AB.filmeTel : AB.filme }, conversa: [1, 2, 3].map(n => img('tel-conversa' + n)), aviso: ['tel-bloqueado', 'tel-aviso', tel && 'ecra-' + desenho].filter(Boolean).map(img) });
+    const c = await criar(tela, { base: BASE, final: img('ecra-' + (tel ? 'largo' : desenho)), ficha: img('ecra-ficha'), avisado: img('ecra-avisado'), foto: AB ? tel ? AB.fotoTel : AB.foto : img(tel ? 'casa-tel' : 'casa'), abertura: AB && { ...AB, filme: tel ? AB.filmeTel : AB.filme }, dprMax: Math.max(1.25, Math.min(2, Math.sqrt(8e6 / (m.w * m.f)))), conversa: [1, 2, 3].map(n => img('tel-conversa' + n)), aviso: ['tel-bloqueado', 'tel-aviso', tel && 'ecra-' + desenho].filter(Boolean).map(img) });
     if (morto) return c.fim();
-    cena = c; cena.medir(m.w, m.f); cena.desenhar(s); tela.classList.add('pronta'); gsap.ticker.add(passo); document.dispatchEvent(new Event('cena-pronta'));
+    // Aquecer: tudo o que vai aparecer (portátil, teclado, ecrãs dos telemóveis) passa já pela placa gráfica, atrás do ecrã de carregamento, para o scroll não parar à espera
+    c.medir(m.w, m.f);
+    for (let i = 0; i < 3 && !morto; i++) {
+      const t = x => mao({ ver: 1, w: m.w * .3, x: m.w * x, y: m.h / 2, yaw: 12, p: i });
+      c.desenhar({ ...s, hs: m.meio, cx: m.w / 2, cy: m.h / 2, az: 17, el: 24, ty: -.4, tz: .3, foto: i / 2, claro: i > 1 ? 1 : 0, acende: 1, A: t(.3), B: t(.7) });
+      await new Promise(ok => { requestAnimationFrame(ok); setTimeout(ok, 60); });
+    }
+    if (morto) return c.fim();
+    cena = c; cena.desenhar(s); tela.classList.add('pronta'); gsap.ticker.add(passo); document.dispatchEvent(new Event('cena-pronta'));
     AB?.entra && await AB.entra; if (morto) return;                   // as luzes só acendem depois de sair o ecrã de carregamento
     if (!s.acende) gsap.to(s, { acende: 1, duration: AB?.dura || 2.8, delay: .5, ease: 'power1.inOut' });
     tela.addEventListener('webglcontextlost', () => { if (!morto) mm.revert(); }, { once: true });

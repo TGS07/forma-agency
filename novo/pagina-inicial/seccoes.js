@@ -7,6 +7,8 @@ const cor = (a, b, t) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], t))).joi
 const PRETO = [14, 14, 12], AREIA = [230, 223, 210], NOITE = [38, 34, 30], CREME = [244, 241, 235];
 const sobe = (e, q, d = 24) => { q.style.opacity = e; q.style.transform = `translateY(${(1 - e) * d}px)`; };
 let W = innerWidth, H = innerHeight;
+// Com o dedo o scroll já é suave: as cenas seguem-no ao pixel. Com o rato amacia-se só o salto da roda
+const dedo = matchMedia('(pointer: coarse)').matches;
 
 // 1. A frase que se divide: o olhar vai para uma palavra, depois para a outra, e as duas juntam-se
 const frase = (() => {
@@ -42,13 +44,14 @@ const dia = (() => {
   const s = $('#dia'), fixo = s.firstElementChild, via = $('#linha'), sol = $('#sol'), CEU = [[7, AREIA], [10, CREME], [13, CREME], [16, AREIA], [18.4, NOITE], [22, PRETO]];
   let hs = [8];
   const ler = () => { hs = [...via.querySelectorAll('time')].map(t => { const [h, m] = t.textContent.split(':'); return +h + m / 60; }); s.style.setProperty('--n', hs.length); };
-  via.addEventListener('mudou', () => { ler(); pedir(); }); ler();
+  via.addEventListener('mudou', () => { ler(); refaz = true; pedir(); }); ler();
   return p => {
     const n = hs.length - 1, x = lim((p - .05) / .88) * n, i = Math.min(Math.max(0, n - 1), Math.floor(x)), t = seg(x - i, .22, .88), k = n ? i + t : 0;
     via.style.transform = `translateX(${-k * W}px)`;
     const h = n ? mix(hs[i], hs[i + 1], t) : hs[0]; let c = CEU.findIndex(q => q[0] > h); c = c < 0 ? CEU.length - 1 : Math.max(1, c);
     const fundo = cor(CEU[c - 1][1], CEU[c][1], lim((h - CEU[c - 1][0]) / (CEU[c][0] - CEU[c - 1][0]))), claro = h < 17.2;
-    fixo.style.background = s.style.background = fundo; fixo.style.color = claro ? '#0e0e0c' : '#fffaf2'; s.toggleAttribute('data-claro', claro);
+    fixo.style.background = fundo; if (p < .04 || p > .94) s.style.background = fundo;   // a secção só se vê à volta do ecrã preso, ao entrar e ao sair
+    fixo.style.color = claro ? '#0e0e0c' : '#fffaf2'; s.toggleAttribute('data-claro', claro);
     const g = lim((h - 7.5) / 16); sol.style.transform = `translate(${mix(W < 768 ? .06 : .8, .9, g) * W}px,${(W < 768 ? .31 - Math.sin(g * Math.PI) * .07 : .25 - Math.sin(g * Math.PI) * .12) * H}px) rotate(${g * 270}deg)`; sol.style.background = h > 16 ? '#e0ab80' : '#8c5a3a';
   };
 })();
@@ -59,11 +62,12 @@ const clientes = (() => { const via = $('.via'), fs = $$('.foto img'), ns = $$('
   return p => { const x = seg(p, .2, .8); via.style.transform = `translateX(${-x * W}px)`; fs.forEach((f, i) => { f.style.transform = `translateX(${(x - i) * 11}%)`; }); }; })();
 // 5. Testemunhos, palavra a palavra
 const testemunhos = (() => {
-  const fs = $$('#testemunhos figure').map(f => { const q = f.firstElementChild, ps = q.textContent.split(' '); q.replaceChildren(...ps.flatMap((w, i) => { const x = document.createElement('span'); x.textContent = w; return i ? [' ', x] : [x]; })); return [f, [...q.children], f.lastElementChild]; });
-  return p => { const n = fs.length; fs.forEach(([f, ps, quem], i) => {
+  const fs = $$('#testemunhos figure').map(f => { const q = f.firstElementChild, ps = q.textContent.split(' '); q.replaceChildren(...ps.flatMap((w, i) => { const x = document.createElement('span'); x.textContent = w; return i ? [' ', x] : [x]; })); return [f, [...q.children], f.lastElementChild, []]; });
+  const f = p => { const n = fs.length; fs.forEach(([f, ps, quem, luz], i) => {
     const t = p * n - i, ve = (i ? seg(t, 0, .1) : 1) * (i < n - 1 ? 1 - seg(t, .9, 1) : 1); f.style.visibility = ve > .01 && t > -.01 && t < 1.01 || (i === n - 1 && t >= 1) || (!i && t <= 0) ? 'visible' : 'hidden'; f.style.opacity = ve;
-    const k = lim((t - .04) / .62) * (ps.length + 5); ps.forEach((w, j) => { w.style.opacity = .16 + .84 * lim((k - j) / 5); }); sobe(seg(t, .04, .2), quem, 16);
-  }); };
+    const k = lim((t - .04) / .62) * (ps.length + 5); ps.forEach((w, j) => { const x = (.16 + .84 * lim((k - j) / 5)).toFixed(2); if (luz[j] !== x) w.style.color = `rgb(255 250 242/${luz[j] = x})`; });   // pela cor: pinta-se muito mais depressa do que uma transparência por palavra
+    sobe(seg(t, .04, .2), quem, 16);
+  }); }; f.limpa = () => fs.forEach(x => { x[3].length = 0; }); return f;
 })();
 // 6. Retratos: aparecem à volta do título e arrumam-se numa fila
 const equipa = (() => {
@@ -82,10 +86,13 @@ const equipa = (() => {
 })();
 // 7. Do desenho à casa
 const metodo = (() => {
-  const [r, c] = $$('#metodo .casa img'), l = $('.regua1'), ps = $$('#metodo li'), caixa = $('#metodo .casa');
+  const l = $('.regua1'), ps = $$('#metodo li'), caixa = $('#metodo .casa');
+  // cada imagem vive numa janela que desliza, e a imagem desliza ao contrário: parece um recorte, mas nada volta a ser pintado
+  const [r, c] = $$('#metodo .casa img').map(i => { const j = document.createElement('div'); j.className = 'vidraca'; i.replaceWith(j); j.append(i); return j; });
+  const abre = (j, x) => { j.style.transform = `translateX(${x - 100}%)`; j.firstElementChild.style.transform = `translateX(${100 - x}%)`; };
   return p => {
     const a = seg(p, .02, .46), b = seg(p, .54, .86), k = caixa.getBoundingClientRect(), v = x => lim((x * W - k.left) / k.width) * 100;
-    r.style.clipPath = `inset(0 ${100 - v(a)}% 0 ${v(b)}%)`; c.style.clipPath = `inset(0 ${100 - v(b)}% 0 0)`;
+    abre(r, v(a)); abre(c, v(b));
     const x = b > 0 ? b : a; l.style.transform = `translateX(${x * W - 1}px)`; l.style.opacity = x > .003 && x < .997 ? 1 : 0;
     ps.forEach((q, i) => { const de = [-.1, .29, .62][i], ate = [.27, .6, 2][i]; sobe(seg(p, de, de + .05) * (1 - seg(p, ate - .03, ate + .02)), q); });
   };
@@ -93,8 +100,18 @@ const metodo = (() => {
 // 10. Fecho: o sol põe-se e as luzes da casa apagam-se, menos a do terraço. Divisões em % da fotografia: esquerda, direita, cima, baixo
 const fecho = (() => {
   const LUZ = [[33, 42.5, 34, 63], [48, 66.5, 45, 69], [67, 92, 11, 44], [41.3, 52, 31, 62], [48, 66.5, 18, 45], [66.5, 94, 40, 78]], casa = $('#fecho .casa');
-  const nova = (n, m = '') => { const i = new Image(2000, 1333); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '(max-width:767px) 1px, 116vw'; i.srcset = `${AQUI}img/${n}.webp 2000w, ${AQUI}img/${n}-g.webp 3000w`; i.src = `${AQUI}img/${n}.webp`; i.style.cssText = m; casa.append(i); return i; };
-  const L = LUZ.map(([a, b, c, d]) => { const m = `linear-gradient(90deg,#0000 ${a}%,#000 ${a + 3}%,#000 ${b - 3}%,#0000 ${b}%),linear-gradient(#0000 ${c}%,#000 ${c + 1}%,#000 ${d - 4}%,#0000 ${d}%)`; return nova('villa-acesa', `-webkit-mask:${m};mask:${m};-webkit-mask-composite:source-in;mask-composite:intersect`); }), tudo = nova('villa');
+  const nova = n => { const i = new Image(2000, 1333); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.sizes = '(max-width:767px) 1px, 116vw'; i.srcset = `${AQUI}img/${n}.webp 2000w, ${AQUI}img/${n}-g.webp 3000w`; i.src = `${AQUI}img/${n}.webp`; casa.append(i); return i; };
+  // cada luz é um recorte pequeno da casa acesa, já esbatido nas bordas, e não a fotografia inteira com uma máscara por cima
+  const L = LUZ.map(() => { const t = document.createElement('canvas'); casa.append(t); return t; }), tudo = nova('villa');
+  const acender = async () => {
+    const i = new Image(); i.src = `${AQUI}img/villa-acesa${W > 767 && W * 1.16 * devicePixelRatio > 2000 ? '-g' : ''}.webp`; await i.decode(); const w = i.naturalWidth, h = i.naturalHeight;
+    LUZ.forEach(([a, b, c, d], k) => {
+      const t = L[k], x = Math.floor(a * w / 100), y = Math.floor(c * h / 100), g = t.getContext('2d'); t.width = Math.ceil(b * w / 100) - x; t.height = Math.ceil(d * h / 100) - y;
+      t.style.cssText += `;left:${x / w * 100}%;top:${y / h * 100}%;width:${t.width / w * 100}%;height:${t.height / h * 100}%`; g.drawImage(i, -x, -y); g.globalCompositeOperation = 'destination-in';
+      for (const [e, f, p, q, m] of [[a, b, 3, 3, w], [c, d, 1, 4, h]]) { const o = m === w ? x : y, r = m === w ? g.createLinearGradient(a * w / 100 - x, 0, b * w / 100 - x, 0) : g.createLinearGradient(0, c * h / 100 - y, 0, d * h / 100 - y), n = f - e; r.addColorStop(0, '#0000'); r.addColorStop(p / n, '#000'); r.addColorStop(1 - q / n, '#000'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, t.width, t.height); }
+    });
+  };
+  new IntersectionObserver((es, o) => { if (es.at(-1).isIntersecting) { o.disconnect(); acender().catch(() => {}); } }, { rootMargin: '250% 0px' }).observe(casa);
   const fica = () => W < 768 ? 1 : 5;   // ao alto fica acesa a sala; ao baixo, o terraço
   const ts = [$('#fecho h2'), $('#fecho .txt p'), $('#fecho .acoes')];
   const f = p => {
@@ -121,26 +138,29 @@ const setores = (() => {
 
 const CENAS = [['#final', frase], ['#anuncio', anuncio], ['#automacoes', crm], ['#dia', dia], ['#clientes', clientes], ['#testemunhos', testemunhos], ['#equipa', equipa], ['#metodo', metodo], ['#setores', setores], ['#fecho', fecho]].map(([s, f]) => ({ el: $(s), f, p: null }));
 CENAS.push({ el: tapete.el, f: tapete, p: null, solta: true });
-let ligado = false, quadro = 0, antes = 0;
+let ligado = false, quadro = 0, antes = 0, refaz = true;
 const passo = agora => {
-  quadro = 0; if (!ligado) return; let mexe = false; const dt = Math.min(64, agora - antes || 16), suave = 1 - Math.exp(-dt / 85); antes = agora;
-  for (const c of CENAS) {
-    const r = c.el.getBoundingClientRect(), livre = r.height - H; if (r.bottom < -H * .5 || r.top > H * 1.5) { if (c.p !== null) { const f = r.top > 0 ? 0 : 1; if (c.p !== f) c.f(c.p = f); } continue; }
+  quadro = 0; if (!ligado) return; let mexe = false; const dt = Math.min(64, agora - antes || 16), suave = dedo ? 1 : 1 - Math.exp(-dt / 30), tudo = refaz; antes = agora; refaz = false;
+  // primeiro lê-se tudo, depois escreve-se; e só se mexe no que mudou
+  const rs = CENAS.map(c => c.el.getBoundingClientRect());
+  for (const [i, c] of CENAS.entries()) {
+    const r = rs[i], livre = r.height - H; if (r.bottom < -H * .5 || r.top > H * 1.5) { if (c.p !== null) { const f = r.top > 0 ? 0 : 1; if (c.p !== f) c.f(c.p = f); } continue; }
     const alvo = c.solta ? lim((H - r.top) / (r.height + H)) : c.el.id === 'automacoes' && getComputedStyle(c.el.firstElementChild).position !== 'sticky' ? lim((H * .8 - $('.escolhas').getBoundingClientRect().top) / (H * .9)) : lim(-r.top / livre);
-    c.p = c.p === null || Math.abs(alvo - c.p) < .0004 ? alvo : c.p + (alvo - c.p) * suave; if (c.p !== alvo) mexe = true; c.f(c.p);
+    const p = c.p === null || Math.abs(alvo - c.p) < .0004 ? alvo : c.p + (alvo - c.p) * suave; if (p !== alvo) mexe = true; if (p !== c.p || tudo) c.f(c.p = p);
   }
   document.dispatchEvent(new Event('cenas')); if (mexe) pedir();
 };
 function pedir() { quadro ||= requestAnimationFrame(passo); }
 const estado = () => {
   const sim = raiz.classList.contains('anima'); if (sim === ligado) return; ligado = sim;
-  if (sim) { CENAS.forEach(c => { c.p = null; }); pedir(); }
+  if (sim) { CENAS.forEach(c => { c.p = null; }); testemunhos.limpa(); refaz = true; pedir(); }
   else { // versão parada: tira tudo o que o scroll pôs
     for (const s of ['#final', '#anuncio', '#dia', '#clientes', '#testemunhos', '#equipa', '#metodo', '#setores']) { const q = $(s); [q, ...q.querySelectorAll('[style]')].forEach(e => e.removeAttribute('style')); }
     $('#anuncio').removeAttribute('data-claro'); $('#dia').setAttribute('data-claro', ''); fecho.parar(); tapete(.5); const f = $('.escolhas'); if (!f.dataset.mao) f.dispatchEvent(new CustomEvent('ligar', { detail: 9 }));
   }
 };
-const medir = () => { W = raiz.clientWidth; const x = Object.assign(document.createElement('div'), { style: 'position:fixed;top:0;height:100svh' }); document.body.append(x); H = x.offsetHeight || innerHeight; x.remove(); pedir(); };
+const regua = Object.assign(document.createElement('div'), { style: 'position:fixed;top:0;height:100svh;visibility:hidden;pointer-events:none' }); document.body.append(regua);
+const medir = () => { const w = raiz.clientWidth, h = regua.offsetHeight || innerHeight; if (w === W && h === H && !refaz) return; W = w; H = h; refaz = true; pedir(); };   // a barra do browser a aparecer não muda nada disto
 fecho.parar(); medir(); estado(); new MutationObserver(estado).observe(raiz, { attributes: true, attributeFilter: ['class'] });
 addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', medir);
 // ligações para secções presas: param onde o conteúdo já está à vista

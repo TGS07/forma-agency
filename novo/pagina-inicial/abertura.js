@@ -3,7 +3,9 @@
 const D = new URL('../1-macbook/img/aberturas/2-', document.currentScript.src).href, raiz = document.documentElement, foco = .4;
 window.ABERTURA = { foco, deriva: 1, dura: 3.6, foto: D + 'foto.webp', fotoTel: D + 'foto-tel.webp', antes: D + 'antes.webp', mapa: D + 'mapa.webp', ficha: D + 'ficha.webp' };
 // a imagem parada fica exatamente onde a cena a vai desenhar, para entrar sem saltos
-const por = () => { const e = raiz.appendChild(document.createElement('div')); e.style.cssText = 'position:fixed;height:100lvh'; const w = innerWidth, h = Math.max(innerHeight, e.offsetHeight); e.remove(); const W = Math.max(h, w / 1.5403) * 1.004 * 1.5403, x = w < 860 ? w / 2 + (.5 - foco) * W * Math.min(1, Math.max(0, (W - w) / w)) : w / 2; raiz.style.setProperty('--ab', `${W}px auto`); raiz.style.setProperty('--ab-p', `${x - W / 2}px ${(h - W / 1.5) / 2}px`); };
+// a barra do browser a aparecer também conta como mudança de tamanho: nesse caso as medidas são as mesmas e não se mexe em nada
+const regua = raiz.appendChild(document.createElement('div')); regua.style.cssText = 'position:fixed;top:0;height:100lvh;visibility:hidden;pointer-events:none'; let medida = '';
+const por = () => { const w = innerWidth, h = Math.max(innerHeight, regua.offsetHeight); if (medida === (medida = w + 'x' + h)) return; const W = Math.max(h, w / 1.5403) * 1.004 * 1.5403, x = w < 860 ? w / 2 + (.5 - foco) * W * Math.min(1, Math.max(0, (W - w) / w)) : w / 2; raiz.style.setProperty('--ab', `${W}px auto`); raiz.style.setProperty('--ab-p', `${x - W / 2}px ${(h - W / 1.5) / 2}px`); };
 por(); addEventListener('resize', por);
 
 // Ecrã de carregamento: fica até a casa estar pronta, para nada acender sem ninguém ver. A casa desenha-se com o que já chegou.

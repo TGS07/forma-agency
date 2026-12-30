@@ -22,7 +22,7 @@ document.querySelector('[data-cookies]')?.addEventListener('click', () => { caix
 // Botões: ao passar o rato, as letras sobem uma a uma. O texto inteiro fica para os leitores de ecrã
 document.querySelectorAll('a.bt,.falar').forEach(b => { const t = b.textContent.trim(), r = document.createElement('span'), l = document.createElement('span'); l.className = 'lido'; l.textContent = t; r.className = 'rola'; r.ariaHidden = 'true'; r.append(...[...t].map((c, i) => { const e = document.createElement('i'); e.textContent = c; e.style.setProperty('--i', i); return e; })); b.replaceChildren(l, r); });
 // Integrações: a fita repete-se para nunca acabar; com o movimento desligado fica parada
-const fita = document.querySelector('.fita ul'); if (fita && matchMedia('(prefers-reduced-motion:no-preference)').matches) { for (let i = 0; i < 3; i++) { const c = fita.cloneNode(true); c.ariaHidden = 'true'; fita.parentNode.append(c); } fita.parentNode.classList.add('corre'); }
+const fita = document.querySelector('.fita ul'); if (fita && matchMedia('(prefers-reduced-motion:no-preference)').matches) { for (let i = 0; i < 3; i++) { const c = fita.cloneNode(true); c.ariaHidden = 'true'; fita.parentNode.append(c); } fita.parentNode.classList.add('corre'); new IntersectionObserver(es => fita.parentNode.classList.toggle('para', !es.at(-1).isIntersecting), { rootMargin: '20% 0px' }).observe(fita.parentNode); }
 
 // Barra do topo: clara quando o que está por baixo é claro
 const barra = document.querySelector('#barra'), raiz = document.documentElement, abre = document.querySelector('#abreMenu'), menu = document.querySelector('#menu'), final = document.querySelector('#final'), seccoes = [...document.querySelectorAll('main>section,#rodape')];
@@ -34,7 +34,7 @@ const ver = () => {
   const i = zonas.findLastIndex((z, k) => k && z && z.getBoundingClientRect().top < innerHeight * .4);
   ligacoes.forEach((a, k) => k === i && zonas[i].getBoundingClientRect().bottom > 80 ? a.setAttribute('aria-current', 'true') : a.getAttribute('aria-current') !== 'page' && a.removeAttribute('aria-current'));
 };
-addEventListener('scroll', () => { pedido ||= requestAnimationFrame(ver); }, { passive: true }); addEventListener('resize', ver); document.addEventListener('cenas', ver); ver();
+addEventListener('scroll', () => { pedido ||= requestAnimationFrame(ver); }, { passive: true }); addEventListener('resize', () => { pedido ||= requestAnimationFrame(ver); }); document.addEventListener('cenas', () => { cancelAnimationFrame(pedido); ver(); }); ver();
 const menuAberto = sim => { raiz.classList.toggle('menu', sim); menu.inert = !sim; abre.setAttribute('aria-expanded', sim); abre.setAttribute('aria-label', raiz.lang === 'en' ? sim ? 'Close menu' : 'Open menu' : sim ? 'Fechar menu' : 'Abrir menu'); };
 abre.addEventListener('click', () => menuAberto(!raiz.classList.contains('menu')));
 document.querySelector('#fundoMenu').addEventListener('click', () => menuAberto(false));

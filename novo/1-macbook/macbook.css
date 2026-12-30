@@ -105,6 +105,7 @@ figcaption{font-size:16px;color:#0e0e0cb8}
 .anima #mao{bottom:var(--lb,0px)}
 .anima #mao article{position:absolute;left:max(clamp(20px,4.4vw,72px),calc(50vw - 750px));top:50%;width:min(41vw,620px);visibility:hidden}
 .anima #mao article>div{transform:translateY(-50%)}
+.anima :is(#texto,#mao article){will-change:transform,opacity}.anima #veu{will-change:opacity}
 .anima #final{z-index:2;margin-top:-100vh;margin-top:-100lvh}
 
 @media(max-width:859px){
