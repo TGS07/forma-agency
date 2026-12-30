@@ -23,9 +23,9 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
   // PASSO: quanto se anda (em % da altura da janela) por cada unidade da linha de tempo
   const PASSO = tel ? 36 : 38, FIM = tel ? 15.2 : 17.4, SOBE = FIM - 100 / PASSO;
   raiz.style.setProperty('--alt', FIM * PASSO + 100); raiz.classList.add('anima');
-  let cena, morto = false, desenho, rolou = -1e3;
+  let cena, morto = false, desenho, rolou = -1e3, olho, dorme = false;
   const mao = o => ({ ver: 0, w: 100, x: 0, y: 0, yaw: 0, pitch: 0, roll: 0, p: 0, l: 1, est: 1, vivo: 1, ...o });
-  const m = {}, s = { az: 0, el: 18, tx: 0, ty: 0, tz: 0, foto: 0, avisado: 0, claro: 0, recorte: 0, fundo: 0, acende: scrollY > 40 ? 1 : 0, rx: 0, ry: 0, A: mao(), B: mao() };
+  const m = {}, s = { az: 0, el: 18, tx: 0, ty: 0, tz: 0, foto: 0, avisado: 0, claro: 0, recorte: 0, fundo: 0, foge: 0, acende: scrollY > 40 ? 1 : 0, rx: 0, ry: 0, A: mao(), B: mao() };
 
   const medir = () => {
     const w = palco.clientWidth, f = palco.clientHeight, x = palco.appendChild(document.createElement('div')); x.style.cssText = 'position:absolute;height:100svh';
@@ -54,7 +54,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
     const [a, b] = DESENHOS[desenho]; m.a = a; m.b = b;
     crm.style.width = a + 'px'; crm.style.setProperty('--mx-h', b + 'px');
     janela.style.borderRadius = tel ? `${a * .154}px / ${b * .0709}px` : `${a * .0089}px ${a * .0089}px 0 0`;
-    cena?.medir(w, f);
+    if (!dorme) cena?.medir(w, f);
   };
   medir(); montar(tel, desenho === 'estreito');
   const v = f => () => f(m);
@@ -96,7 +96,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
     sai('#t2', 9);
     tl.to(s.B, { w: v(m => m.W), y: v(m => m.y + m.H / 2), est: v(m => m.est), yaw: 0, pitch: 0, roll: 0, vivo: 0, duration: 1 }, 9)
       .set(s.B, { p: 2 }, troca + .4)   // o ecrã bloqueado abre direto no CRM verdadeiro; a imagem igual só entra por trás, já tapada
-      .to(s.B, { y: v(m => m.y + m.H / 2 - m.f), duration: FIM - SOBE, ease: 'none' }, SOBE);
+      .fromTo(s, { foge: 0 }, { foge: v(m => m.f), duration: FIM - SOBE, ease: 'none' }, SOBE);   // sai do ecrã a imagem já desenhada, sem voltar a desenhar o telemóvel
   } else {
     troca = 5.7; fimMexer = 8.1;
     tl.to(s, { hs: v(m => m.H), az: 0, el: 18, tx: 0, ty: 0, tz: 0, cx: v(m => m.cx), cy: v(m => m.y + m.H / 2), duration: 1.8 }, 3.8)
@@ -119,36 +119,49 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
       .to('#t2', { y: v(m => -m.h), duration: FIM - SOBE, ease: 'none' }, SOBE + .25);
   }
   // o CRM em HTML entra por cima da imagem igual, já parada, e depois segue o aparelho para fora do ecrã
-  tl.fromTo(crm, { autoAlpha: 0 }, { autoAlpha: 1, duration: tel ? .35 : .2, ease: 'none', immediateRender: true }, troca);
+  // no telemóvel o CRM está sempre pintado e no sítio, mas transparente: assim aparece logo. Pintado só na altura de aparecer, parava o scroll
+  if (tel) tl.fromTo(crm, { opacity: .001 }, { opacity: 1, duration: .35, ease: 'none', immediateRender: true }, troca);
+  else tl.fromTo(crm, { autoAlpha: 0 }, { autoAlpha: 1, duration: .2, ease: 'none', immediateRender: true }, troca);
   if (!tel) tl.set(crm, { autoAlpha: 0 }, 9.95);
   tl.to({}, { duration: .01 }, FIM - .01);
 
-  let chegou = false;
+  if (tel) crm.style.setProperty('will-change', 'transform,opacity', 'important');   // camada própria do princípio ao fim, mesmo com .longe
+  let chegou = false, fuga = 0; const antes = [];
+  const mudou = () => { let i = 0, d = false; for (const o of [s, s.A, s.B]) for (const k in o) { const x = o[k]; if (typeof x !== 'number' || k === 'foge') continue; if (antes[i] !== x) { antes[i] = x; d = true; } i++; } return d; };   // se nada mexeu, não se volta a desenhar
   function estado() {
-    const t = tl.time(), w = tel ? s.B.w : s.hs * AR;                 // de frente, o ecrã 3D é um retângulo: o CRM segue-o
-    if (t >= troca) { const k = w / m.a; crm.style.transform = `translate(${(tel ? s.B.x : s.cx) - w / 2}px,${(tel ? s.B.y : s.cy) - m.b * k / 2}px) scale(${k})`; }
+    const t = tl.time(), w = tel ? m.W : s.hs * AR;                 // de frente, o ecrã 3D é um retângulo: o CRM segue-o
+    if (tel || t >= troca) { const k = w / m.a; crm.style.transform = `translate(${(tel ? m.w / 2 : s.cx) - w / 2}px,${(tel ? m.y + m.H / 2 - s.foge : s.cy) - m.b * k / 2}px) scale(${k})`; }
     if (t >= troca !== chegou) { chegou = t >= troca; if (chegou) explicar(mexeu ? demo.vista : 'demo', !mexeu || !tel); }
     if (tel && (t < troca || t > fimMexer + .15)) $('#balao')?.classList.remove('visto');   // ao voltar para trás a etiqueta não fica esquecida
     else if (tel && !mexeu) $('#balao')?.classList.add('visto');
     const quieto = t < troca + (tel ? .35 : .15) || t > fimMexer + .3; if (crm.inert !== quieto) crm.inert = quieto;
-    const parte = t > fimMexer - .2 ? 'transform' : ''; if (crm.style.willChange !== parte) crm.style.willChange = parte;   // ao sair do ecrã anda numa camada só, sem voltar a ser pintado
-    if (cena) cena.sujo = true;
+    if (!tel) { const parte = t > fimMexer - .2 ? 'transform' : ''; if (crm.style.willChange !== parte) crm.style.willChange = parte; }   // ao sair do ecrã anda numa camada só, sem voltar a ser pintado
+    if (tel && fuga !== s.foge) tela.style.transform = (fuga = s.foge) ? `translateY(${-fuga}px)` : '';
+    if (cena && mudou()) cena.sujo = true;
   }
   estado();
 
   const alvo = { x: 0, y: 0 }, rato = e => { if (e.pointerType === 'mouse') { alvo.x = e.clientX / innerWidth * 2 - 1; alvo.y = e.clientY / innerHeight * 2 - 1; } };
   addEventListener('pointermove', rato, { passive: true });
+  // No telemóvel: parada, a página só redesenha as nuvens 25 vezes por segundo; e se a placa gráfica não acompanhar o dedo, a cena perde nitidez até acompanhar
+  const NIT = [1.5, 1.25, 1]; let nit = 0, ult = 0, vez = 0, soma = 0, n = 0, lenta = 0;
+  const ritmo = agora => { const d = agora - vez; vez = agora; if (cena.sujo && d < 90) { soma += d; if (++n === 24) { const x = soma / n; if (x > 21 && nit < 2 && !(lenta && x > lenta * .9)) { lenta = x; nit++; baixa = true; } soma = n = 0; } } };
+  let baixa = false;
   function passo(seg, scroll) {
+    const agora = performance.now();
+    if (tel && cena) {
+      if (scroll) ritmo(agora); else { if (baixa && agora - rolou > 200) { baixa = false; cena.nitidez(NIT[nit]); } if (!cena.sujo && s.acende === 1 && agora - ult < 38) return; }
+    }
     if (!scroll && performance.now() - rolou < 80 && !cena?.sujo) return;   // durante o scroll desenha-se uma vez por imagem, já na posição certa
-    if (!cena || tl.scrollTrigger.progress === 1 && !cena.sujo) return;
+    if (!cena || dorme || tl.scrollTrigger.progress === 1 && !cena.sujo) return;
     if (Math.abs(alvo.x - s.rx) + Math.abs(alvo.y - s.ry) > .004) { s.rx += (alvo.x - s.rx) * .06; s.ry += (alvo.y - s.ry) * .06; if (s.A.ver || s.B.ver) cena.sujo = true; }
-    if (cena.sujo || s.foto < .97) cena.desenhar(s, seg);             // as nuvens só mexem enquanto se veem
+    if (cena.sujo || s.foto < .97) cena.desenhar(s, seg), ult = agora;   // as nuvens só mexem enquanto se veem
     const f = cena.filme; if (f) { const ve = s.foto < .97 && !document.hidden; if (ve === f.paused) ve ? f.play().catch(() => {}) : f.pause(); }
   }
   (async () => {
-    const { criar } = await import(BASE + 'lib/cena.js?v=2');
+    const { criar } = await import(BASE + 'lib/cena.js?v=4');
     if (morto) return;
-    const c = await criar(tela, { base: BASE, final: img('ecra-' + (tel ? 'largo' : desenho)), ficha: img('ecra-ficha'), avisado: img('ecra-avisado'), foto: AB ? tel ? AB.fotoTel : AB.foto : img(tel ? 'casa-tel' : 'casa'), abertura: AB && { ...AB, filme: tel ? AB.filmeTel : AB.filme }, dprMax: Math.max(1.25, Math.min(2, Math.sqrt(8e6 / (m.w * m.f)))), conversa: [1, 2, 3].map(n => img('tel-conversa' + n)), aviso: ['tel-bloqueado', 'tel-aviso', tel && 'ecra-' + desenho].filter(Boolean).map(img) });
+    const c = await criar(tela, { base: BASE, final: img('ecra-' + (tel ? 'largo' : desenho)), ficha: img('ecra-ficha'), avisado: img('ecra-avisado'), foto: AB ? tel ? AB.fotoTel : AB.foto : img(tel ? 'casa-tel' : 'casa'), abertura: AB && { ...AB, filme: tel ? AB.filmeTel : AB.filme }, dprMax: tel ? NIT[0] : Math.max(1.25, Math.min(2, Math.sqrt(8e6 / (m.w * m.f)))), leve: tel, conversa: [1, 2, 3].map(n => img('tel-conversa' + n)), aviso: ['tel-bloqueado', 'tel-aviso', tel && 'ecra-' + desenho].filter(Boolean).map(img) });
     if (morto) return c.fim();
     // Aquecer: tudo o que vai aparecer (portátil, teclado, ecrãs dos telemóveis) passa já pela placa gráfica, atrás do ecrã de carregamento, para o scroll não parar à espera
     c.medir(m.w, m.f);
@@ -158,7 +171,9 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
       await new Promise(ok => { requestAnimationFrame(ok); setTimeout(ok, 60); });
     }
     if (morto) return c.fim();
-    cena = c; cena.desenhar(s); tela.classList.add('pronta'); gsap.ticker.add(passo); document.dispatchEvent(new Event('cena-pronta'));
+    cena = c; cena.desenhar(s); tela.classList.add('pronta'); gsap.ticker.add(passo);
+    // passada a abertura, a cena pára e larga a memória; volta a acordar um ecrã antes de se ver
+    olho = new IntersectionObserver(es => { const longe = !es.at(-1).isIntersecting; if (longe === dorme) return; dorme = longe; palco.classList.toggle('longe', longe); if (longe) { gsap.ticker.remove(passo); cena.dormir(); } else { cena.medir(m.w, m.f); cena.desenhar(s, gsap.ticker.time); gsap.ticker.add(passo); } }, { rootMargin: '100% 0px' }); olho.observe($('#topo')); document.dispatchEvent(new Event('cena-pronta'));
     AB?.entra && await AB.entra; if (morto) return;                   // as luzes só acendem depois de sair o ecrã de carregamento
     if (!s.acende) gsap.to(s, { acende: 1, duration: AB?.dura || 2.8, delay: .5, ease: 'power1.inOut' });
     tela.addEventListener('webglcontextlost', () => { if (!morto) mm.revert(); }, { once: true });
@@ -167,7 +182,7 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
   document.fonts.ready.then(() => { if (!morto) ScrollTrigger.refresh(); });
   irAoCrm = () => { const st = tl.scrollTrigger; scrollTo({ top: st.start + (st.end - st.start) * (troca + .8) / FIM, behavior: 'smooth' }); };
   return () => {
-    morto = true; gsap.ticker.remove(passo); removeEventListener('pointermove', rato); gsap.killTweensOf(s); cena?.fim(); tela.classList.remove('pronta'); raiz.classList.remove('anima');
+    morto = true; olho?.disconnect(); palco.classList.remove('longe'); tela.style.transform = ''; gsap.ticker.remove(passo); removeEventListener('pointermove', rato); gsap.killTweensOf(s); cena?.fim(); tela.classList.remove('pronta'); raiz.classList.remove('anima');
     crm.inert = false; for (const x of [crm, janela, texto, $('#avisos'), $('#veu'), $('#dica'), $('#balao'), $('#t1'), $('#t2')]) x?.removeAttribute('style');
     // um canvas só dá um contexto WebGL: fica um novo para a próxima vez
     const nova = tela.cloneNode(); tela.replaceWith(nova); irAoCrm = () => crm.scrollIntoView({ block: 'center' });

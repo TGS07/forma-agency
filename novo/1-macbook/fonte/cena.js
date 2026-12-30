@@ -45,13 +45,18 @@ const troca = f => f.replace(/vec3 casa\(vec2 w\)\{[\s\S]*?return c;\}\n/, CASA)
   .replace('p=mix(p,fo,dentro);', 'if(propria<.5)fo=mix(fo,texture2D(a,r.xy+clamp(v,0.,1.)*(r.zw-r.xy)).rgb,smoothstep(.35,.85,f));p=mix(p,fo,dentro);');
 const VERT = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 
-export async function criar(canvas, { base, final, ficha, avisado, foto, abertura, conversa, aviso, dprMax = 2 }) {
+export async function criar(canvas, { base, final, ficha, avisado, foto, abertura, conversa, aviso, dprMax = 2, leve = false }) {
   const r = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 1.08; r.setClearColor(0x0e0e0c, 1); r.autoClear = false;
   const cena = new Scene(), cam = new PerspectiveCamera(FOV, 1, .05, 60), camF = new PerspectiveCamera(FOV, 1, .05, 60), tl = new TextureLoader();
-  const tex = async (u, cor = NoColorSpace) => { const t = await tl.loadAsync(u); t.colorSpace = cor; t.anisotropy = 8; return t; };
+  // leve (telemóvel): as imagens entram na placa gráfica do tamanho a que lá se veem, e não do tamanho do computador
+  const tex = async (u, cor = NoColorSpace, max = 1240) => {
+    const t = await tl.loadAsync(u), i = t.image, k = leve ? max / Math.max(i.width, i.height) : 1; t.colorSpace = cor; t.anisotropy = leve ? 2 : 8;
+    if (k < 1) { const z = document.createElement('canvas'); z.width = Math.round(i.width * k); z.height = Math.round(i.height * k); const c = z.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, z.width, z.height); t.image = z; t.onUpdate = () => { t.onUpdate = null; z.width = z.height = 0; }; }   // já na placa gráfica, a cópia larga-se: no Safari ocupava o dobro
+    return t;
+  };
   const draco = new DRACOLoader().setDecoderPath(base + 'lib/draco/'), gl = new GLTFLoader().setDRACOLoader(draco);
-  const [glb, mesaT, ao, letras, finalT, convT, avT, fichaT, avisT, fotoT, abT, onde] = await Promise.all([gl.loadAsync(base + 'modelo/cena.glb'), tex(base + 'modelo/secretaria.webp', SRGBColorSpace), tex(base + 'modelo/ao.webp'), tex(base + 'modelo/teclado.webp', SRGBColorSpace), tex(final), Promise.all(conversa.map(u => tex(u))), Promise.all(aviso.map(u => tex(u))), tex(ficha), tex(avisado), tex(foto), abertura ? Promise.all([tex(abertura.antes), tex(abertura.mapa)]) : [], fetch(base + 'img/foto.json').then(r => r.json())]);
+  const [glb, mesaT, ao, letras, finalT, convT, avT, fichaT, avisT, fotoT, abT, onde] = await Promise.all([gl.loadAsync(base + 'modelo/cena.glb'), tex(base + 'modelo/secretaria.webp', SRGBColorSpace, 1024), tex(base + 'modelo/ao.webp', NoColorSpace, 1024), tex(base + 'modelo/teclado.webp', SRGBColorSpace, 1536), tex(final), Promise.all(conversa.map(u => tex(u, NoColorSpace, 1566))), Promise.all(aviso.map(u => tex(u, NoColorSpace, 1566))), tex(ficha), tex(avisado), tex(foto, NoColorSpace, 1800), abertura ? Promise.all([tex(abertura.antes, NoColorSpace, 1800), tex(abertura.mapa)]) : [], fetch(base + 'img/foto.json').then(r => r.json())]);
   draco.dispose(); mesaT.flipY = ao.flipY = letras.flipY = false;
 
   // estúdio: painéis de luz só para os reflexos
@@ -103,10 +108,14 @@ export async function criar(canvas, { base, final, ficha, avisado, foto, abertur
   const sombra = new Mesh(new PlaneGeometry(1.1, 1.85), new MeshBasicMaterial({ map: new CanvasTexture(cs), transparent: true, depthWrite: false, toneMapped: false }));
   sombra.rotation.set(-Math.PI / 2, 0, -14 * Math.PI / 180); sombra.position.set(mesaPos.x + .03, .004, mesaPos.z + .03); cena.add(sombra);
 
-  let W = 1, H = 1;
+  // enquanto a fotografia tapa tudo, só se desenha o ecrã: o portátil e a mesa ficam por trás e não se veem
+  const resto = [sombra]; g.traverse(o => { if (o.isMesh && o !== pc && o !== telEcra && o.parent !== pc && !o.getObjectById(pc.id)) resto.push(o); });
+  let W = 1, H = 1, so = false;
   const RAD = Math.PI / 180, p2 = new Vector3(), q2 = new Quaternion(), e1 = new Euler();
   const api = {
     sujo: true,
+    nitidez(v) { dprMax = v; api.medir(W, H); },
+    dormir() { r.setSize(1, 1, false); },                            // longe do ecrã devolve a memória do desenho; medir() acorda-a
     medir(w, h) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio, dprMax)); r.setSize(w, h, false); cam.aspect = camF.aspect = w / h; camF.updateProjectionMatrix(); api.sujo = true; },
     /* s: hs altura do ecrã do portátil em px, cx/cy centro do alvo em px, az/el em graus, tx/ty/tz desvio do alvo,
        foto 0..1 (ecrã inteiro → ficha), avisado 0..1, claro 0..1 (→ pipeline), acende 0..1, tempo em segundos (nuvens)
@@ -130,7 +139,7 @@ export async function criar(canvas, { base, final, ficha, avisado, foto, abertur
       luzTel.intensity = 1.3;
       const P = mPc.uniforms, fim = s.claro > 0; P.a.value = fim ? avisT : fichaT; P.b.value = fim ? finalT : avisT; P.m.value = fim ? s.claro : s.avisado; P.f.value = s.foto; P.t.value = tempo; P.luz.value = s.acende; P.n.value = s.recorte; if (abertura?.ficha) P.temFoto.value = fim ? 1 - s.claro : 1;
       vPc.opacity = .5 * Math.min(1, Math.abs(s.az) / 12);
-      mesaM.opacity = 1 - s.fundo; sombra.visible = s.fundo < .5; r.clear(); if (s.fundo < 1) r.render(cena, cam);
+      mesaM.opacity = 1 - s.fundo; sombra.visible = s.fundo < .5; const tapa = leve && !s.recorte && s.hs >= H; if (tapa !== so) { so = tapa; for (const o of resto) o.visible = !so; } if (so) sombra.visible = false; r.clear(); if (s.fundo < 1) r.render(cena, cam);
       if (maos.A.o.visible || maos.B.o.visible) { r.clearDepth(); r.render(frente, camF); } api.sujo = false;
     },
     get filme() { return filme; },

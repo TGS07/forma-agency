@@ -2,6 +2,7 @@
 :root{--lado:clamp(20px,4.4vw,72px);--cobre:#c08a63;--lb:calc(100lvh - 100svh)}
 .cena,#servicos,#perguntas{position:relative;z-index:2}
 .cena>.fixo{position:relative}
+.longe,.longe *{will-change:auto!important}
 .cena :is(p,h3,ol,ul,figure,blockquote),#servicos :is(p,h3,ul),#perguntas :is(p,h3){margin:0}
 .cena ol,.cena ul,#servicos ul{list-style:none;padding:0}
 .anima .cena{height:calc(var(--a)*1svh)}
@@ -63,7 +64,7 @@
 .andar::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--claro)}
 #anuncio :is(button,input):focus-visible{outline:3px solid var(--cobre);outline-offset:2px}
 .anima #anuncio .fixo{display:block;padding:0}
-.anima #luz{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-mask-image:radial-gradient(ellipse 58% 78% at 50% 52%,#000 18%,#0000);mask-image:radial-gradient(ellipse 58% 78% at 50% 52%,#000 18%,#0000)}
+.anima #luz{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .anima .tela{position:absolute;left:0;top:0;min-width:0;margin:0;will-change:transform}.anima .pe{will-change:opacity}
 .anima #anuncio h2{position:absolute;inset:0;text-align:left;font-size:min(5.6vw,13vh)}@media(min-width:768px){.anima #anuncio .esq{text-align:right}}
 .anima #anuncio h2 span{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}

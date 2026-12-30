@@ -4,7 +4,7 @@
 (() => {
 const caixa = document.querySelector('#anuncio .tela'); if (!caixa) return;
 const v = caixa.querySelector('video'), q = s => caixa.querySelector(s), [ver, tocar, barra, leg, som, alargar, fechar, pista] = ['.ver', '.tocar', '.andar', '.leg', '.som', '.alargar', '.fechar', '.pista'].map(q);
-const luz = document.querySelector('#luz'), tinta = luz.getContext('2d', { alpha: false }), raiz = document.documentElement;
+const luz = document.querySelector('#luz'), tinta = luz.getContext('2d'), cores = Object.assign(document.createElement('canvas'), { width: 10, height: 6 }), cor = cores.getContext('2d', { alpha: false }), raiz = document.documentElement;
 let aVista = false, parou = false, comSom = false, relogio = 0;
 const carregar = () => { if (!v.getAttribute('src')) v.preload = 'auto', v.src = `${v.poster.replace(/capa.*/, '')}forma-${innerWidth < 768 ? 720 : 1080}.mp4`; };
 const mostrar = () => { caixa.classList.add('mexe'); clearTimeout(relogio); relogio = setTimeout(() => { if (!v.paused && !caixa.querySelector(':focus-visible')) caixa.classList.remove('mexe'); }, 2400); };
@@ -66,10 +66,14 @@ estado();
 
 // A luz do vídeo espalha-se pelo fundo: poucos pontos, esticados, a mudar devagar para não dar clarões
 let quadro = 0, rolou = -1e3; addEventListener('scroll', () => { rolou = performance.now(); }, { passive: true });   // durante o scroll a luz fica como está
+const dedo = matchMedia('(pointer: coarse)').matches;
+// as bordas esbatidas fazem parte do desenho: uma máscara por cima obrigava a placa gráfica a recompor o ecrã todo a cada imagem do vídeo
+const esbate = () => { const w = luz.width, h = luz.height; tinta.globalCompositeOperation = 'copy'; tinta.drawImage(cores, 0, 0, w, h); tinta.globalCompositeOperation = 'destination-in'; tinta.setTransform(w * .58, 0, 0, h * .78, w * .5, h * .52); tinta.fillStyle = bordas; tinta.fillRect(-2, -2, 4, 4); tinta.setTransform(1, 0, 0, 1, 0, 0); };
+const bordas = tinta.createRadialGradient(0, 0, 0, 0, 0, 1); bordas.addColorStop(.18, '#000'); bordas.addColorStop(1, '#0000');
 function pintar() {
   clearTimeout(quadro); if (!aVista || !raiz.classList.contains('anima')) return;
-  if (v.readyState > 1 && performance.now() - rolou > 120) { tinta.globalAlpha = .15; tinta.drawImage(v, 0, 0, luz.width, luz.height); tinta.globalCompositeOperation = 'multiply'; tinta.fillStyle = '#ffd9b8'; tinta.fillRect(0, 0, luz.width, luz.height); tinta.globalCompositeOperation = 'source-over'; }
-  if (!v.paused || v.readyState < 2) quadro = setTimeout(pintar, 100);
+  if (v.readyState > 1 && performance.now() - rolou > 120) { cor.globalAlpha = dedo ? .3 : .15; cor.drawImage(v, 0, 0, 10, 6); cor.globalCompositeOperation = 'multiply'; cor.fillStyle = '#ffd9b8'; cor.fillRect(0, 0, 10, 6); cor.globalCompositeOperation = 'source-over'; esbate(); }
+  if (!v.paused || v.readyState < 2) quadro = setTimeout(pintar, dedo ? 250 : 100);
 }
 v.addEventListener('playing', () => pintar());
 })();

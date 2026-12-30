@@ -140,6 +140,8 @@ const setores = (() => {
 
 const CENAS = [['#final', frase], ['#anuncio', anuncio], ['#automacoes', crm], ['#dia', dia], ['#clientes', clientes], ['#testemunhos', testemunhos], ['#equipa', equipa], ['#metodo', metodo], ['#setores', setores], ['#fecho', fecho]].map(([s, f]) => ({ el: $(s), f, p: null }));
 CENAS.push({ el: tapete.el, f: tapete, p: null, solta: true });
+// longe do ecrã, uma secção não precisa de camadas próprias na placa gráfica (.longe, no CSS): só as de perto as têm
+const perto = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('longe', !e.isIntersecting)), { rootMargin: '70% 0px' }); CENAS.forEach(c => perto.observe(c.el));
 let ligado = false, quadro = 0, antes = 0, refaz = true;
 const passo = agora => {
   quadro = 0; if (!ligado) return; let mexe = false; const dt = Math.min(64, agora - antes || 16), suave = dedo ? 1 : 1 - Math.exp(-dt / 30), tudo = refaz; antes = agora; refaz = false;
