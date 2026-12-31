@@ -145,12 +145,12 @@ if (temGL()) mm.add({ mexe: '(prefers-reduced-motion: no-preference) and (min-he
   addEventListener('pointermove', rato, { passive: true });
   // Parada, a página só redesenha as nuvens 25 vezes por segundo; e se a placa gráfica não acompanhar, a cena perde um pouco de nitidez até acompanhar
   // (mede-se logo enquanto as luzes se acendem, antes do primeiro scroll). Se perder nitidez não ajudar, o travão é outro (poupança de bateria, por exemplo) e a nitidez volta
-  const base = Math.max(1.25, Math.min(2, Math.sqrt(8e6 / (m.w * m.f)))), NIT = tel ? [1.5, 1.25, 1] : [base, Math.max(1, base * .8), Math.max(1, base * .62)]; let nit = 0, ult = 0, vez = 0, soma = 0, n = 0, lenta = 0, baixa = false;
+  const base = Math.max(1.25, Math.min(2, Math.sqrt(8e6 / (m.w * m.f)))), ip = !!window.DEDO?.ativo, NIT = tel ? ip ? [2, 1.5, 1.25] : [1.5, 1.25, 1] : [base, Math.max(1, base * .8), Math.max(1, base * .62)]; let nit = 0, ult = 0, vez = 0, soma = 0, n = 0, lenta = 0, baixa = false;
   const ritmo = agora => {
     const d = agora - vez; vez = agora; if (d > 90 || !cena.sujo && s.acende === 1) return; soma += d; if (++n < 24) return;
     const x = soma / n; soma = n = 0;
     if (lenta < 0 || baixa) return;
-    if (lenta && x > lenta * .9) { nit--; lenta = -1; baixa = true; } else if (x > 21 && nit < 2) { lenta = x; nit++; baixa = true; } else lenta = 0;
+    if (lenta && x > lenta * .9) { nit--; lenta = -1; baixa = true; } else if (x > (ip ? 18.8 : 21) && nit < 2) { lenta = x; nit++; baixa = true; } else lenta = 0;
   };
   // com o dedo: a linha de tempo vai logo para onde o dedo já está (dedo.js), e desenha-se uma vez
   function seguir(st) {

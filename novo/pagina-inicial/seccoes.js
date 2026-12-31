@@ -46,7 +46,7 @@ const dia = (() => {
   const s = $('#dia'), fixo = s.firstElementChild, via = $('#linha'), sol = $('#sol'), CEU = [[7, AREIA], [10, CREME], [13, CREME], [16, AREIA], [18.4, NOITE], [22, PRETO]];
   let hs = [8];
   const ler = () => { hs = [...via.querySelectorAll('time')].map(t => { const [h, m] = t.textContent.split(':'); return +h + m / 60; }); s.style.setProperty('--n', hs.length); };
-  via.addEventListener('mudou', () => { ler(); refaz = true; pedir(); }); ler();
+  via.addEventListener('mudou', () => { ler(); refaz = true; medidas++; pedir(); }); ler();
   return p => {
     const n = hs.length - 1, x = lim((p - .05) / .88) * n, i = Math.min(Math.max(0, n - 1), Math.floor(x)), t = seg(x - i, .22, .88), k = n ? i + t : 0;
     via.style.transform = `translateX(${-k * W}px)`;
@@ -133,37 +133,57 @@ const tapete = (() => {
 })();
 // Outros setores: um baralho de fotografias. A de cima sai, a palavra roda e aparece a seguinte
 const setores = (() => {
-  const cs = $$('.baralho img'), n = cs.length, fita = $('.roda b'); cs.forEach((c, i) => { c.style.zIndex = n - i; });
+  const cs = $$('.baralho img'), n = cs.length, fita = $$('.roda span');
   return p => {
-    const x = lim((p - .06) / .84) * (n - 1), i = Math.min(n - 2, Math.floor(x)), k = i + seg(x - i, .3, .95); fita.style.setProperty('--k', k);
-    cs.forEach((c, j) => { const sai = lim(k - j), d = Math.max(0, j - k); c.style.transform = sai ? W < 860 ? `translate(${-sai * 118}%,${-sai * 14}%) rotate(${-sai * 16}deg)` : `translate(${sai * 34}%,${-sai * 135}%) rotate(${sai * 20}deg)` : `translate(${d * 3.2}%,${-d * 3.6}%) scale(${1 - d * .05}) rotate(${d * 2.2}deg)`; c.style.opacity = sai === 1 || d > 3 ? 0 : 1; });
+    const x = lim((p - .06) / .84) * (n - 1), i = Math.min(n - 2, Math.floor(x)), k = i + seg(x - i, .3, .95); fita.forEach(q => { q.style.transform = `translateY(${-1.4 * k}em)`; });
+    cs.forEach((c, j) => { const sai = lim(k - j), d = Math.max(0, j - k); c.style.transform = sai ? W < 860 ? `translate(${-sai * 118}%,${-sai * 14}%) rotate(${-sai * 16}deg)` : `translate(${sai * 34}%,${-sai * 135}%) rotate(${sai * 20}deg)` : `translate(${d * 3.2}%,${-d * 3.6}%) scale(${1 - d * .05}) rotate(${d * 2.2}deg)`; c.style.opacity = sai === 1 || d > 3 ? 0 : 1; c.style.zIndex = n - j; });   // a ordem repõe-se sempre: ao rodar o ecrã, os estilos são apagados
   };
 })();
 
 const CENAS = [['#final', frase], ['#anuncio', anuncio], ['#automacoes', crm], ['#dia', dia], ['#clientes', clientes], ['#testemunhos', testemunhos], ['#equipa', equipa], ['#metodo', metodo], ['#setores', setores], ['#fecho', fecho]].map(([s, f]) => ({ el: $(s), f, p: null }));
 CENAS.push({ el: tapete.el, f: tapete, p: null, solta: true });
+// No Safari do iPhone, desde a versão 26.4, o próprio iPhone anima transform e opacity pelo scroll, sem esperar pela página: nunca salta, mesmo com o dedo no ecrã.
+// Tira-se a cada cena uma amostra das posições (a função é a mesma) e entrega-se-lhe. Inteiras: não têm mais nada a mudar, e a página deixa de as calcular; nas partes, as cores continuam aqui
+const INTEIRAS = ['final', 'clientes', 'equipa', 'metodo', 'setores', 'servicos'], PARTES = ['anuncio', 'dia', 'fecho'], AMOSTRAS = 120;
+const [, v1 = 0, v2 = 0] = navigator.userAgent.match(/Version\/(\d+)\.(\d+)/) || [], nativo = !!window.DEDO?.ativo && 'ViewTimeline' in window && v1 * 100 + +v2 >= 2604;
+const chave = () => `${W}|${H}|${medidas}`;
+const amostrar = c => {
+  const m = new Map(), n = c.solta ? 1 : AMOSTRAS;
+  for (let i = 0; i <= n; i++) { c.f(i / n); for (const e of i && m.size ? m.keys() : c.el.querySelectorAll('[style]')) { if (!m.has(e)) m.set(e, []); m.get(e).push([e.style.transform || 'none', e.style.opacity || '1']); } }
+  const q = []; for (const [e, v] of m) for (const [k, nome] of ['transform', 'opacity'].entries()) if (v.some(x => x[k] !== v[0][k])) q.push([e, v.map((x, i) => ({ offset: i / n, [nome]: x[k] }))]);
+  return q;
+};
+const soltar = c => { if (!c.anims) return; c.anims.forEach(a => a.cancel()); c.anims = null; c.p = null; };
+const prender = c => {
+  if (!nativo || !ligado || !(INTEIRAS.includes(c.el.id) || PARTES.includes(c.el.id))) return; soltar(c);
+  const k = chave(); if (c.chave !== k) { c.quadros = amostrar(c); c.chave = k; }
+  const timeline = new ViewTimeline({ subject: c.el, axis: 'block' }), [rangeStart, rangeEnd] = c.solta ? ['cover 0%', 'cover 100%'] : ['contain 0%', `contain ${c.el.offsetHeight - H}px`];
+  c.anims = c.quadros.map(([e, q]) => e.animate(q, { timeline, rangeStart, rangeEnd, fill: 'both', easing: 'linear' })); c.presa = k; c.p = null;
+};
 // longe do ecrã, uma secção não precisa de camadas próprias na placa gráfica (.longe, no CSS): só as de perto as têm
-const perto = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('longe', !e.isIntersecting)), { rootMargin: '70% 0px' }); CENAS.forEach(c => perto.observe(c.el));
+const perto = new IntersectionObserver(es => es.forEach(e => { const c = CENAS.find(c => c.el === e.target); e.target.classList.toggle('longe', !e.isIntersecting); c.perto = e.isIntersecting; if (c.perto) prender(c); else soltar(c); pedir(); }), { rootMargin: '70% 0px' }); CENAS.forEach(c => perto.observe(c.el));
 const vivo = window.DEDO;   // no iPhone, a posição do scroll calculada pelo dedo (dedo.js)
 let ligado = false, quadro = 0, antes = 0, refaz = true, lugar = null;
 const passo = agora => {
   quadro = 0; if (!ligado) return; let mexe = false; const dt = Math.min(64, agora - antes || 16), suave = dedo ? 1 : 1 - Math.exp(-dt / 30), tudo = refaz; antes = agora; refaz = false;
   // as posições das secções só mudam quando a página muda de tamanho: ficam guardadas, e o scroll não obriga o browser a medir
   const y = vivo ? vivo.y() : scrollY; if (!lugar) lugar = CENAS.map(c => { const r = c.el.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
+  if (nativo) for (const c of CENAS) if (c.anims && c.presa !== chave()) prender(c);   // a página mudou de tamanho
   const rs = lugar.map(r => ({ top: r.top - y, bottom: r.top - y + r.height, height: r.height }));
   for (const [i, c] of CENAS.entries()) {
     const r = rs[i], livre = r.height - H; if (r.bottom < -H * .5 || r.top > H * 1.5) { if (c.p !== null) { const f = r.top > 0 ? 0 : 1; if (c.p !== f) c.f(c.p = f); } continue; }
     const alvo = c.solta ? lim((H - r.top) / (r.height + H)) : c.el.id === 'automacoes' && getComputedStyle(c.el.firstElementChild).position !== 'sticky' ? lim((H * .8 - $('.escolhas').getBoundingClientRect().top - scrollY + y) / (H * .9)) : lim(-r.top / livre);
-    const p = c.p === null || Math.abs(alvo - c.p) < .0004 ? alvo : c.p + (alvo - c.p) * suave; if (p !== alvo) mexe = true; if (p !== c.p || tudo) c.f(c.p = p);
+    const p = c.p === null || Math.abs(alvo - c.p) < .0004 ? alvo : c.p + (alvo - c.p) * suave; if (p !== alvo) mexe = true; if (c.anims && c.p !== null && !tudo && INTEIRAS.includes(c.el.id)) continue; if (p !== c.p || tudo) c.f(c.p = p);
   }
   document.dispatchEvent(new Event('cenas')); if (mexe) pedir();
 };
 function pedir() { quadro ||= requestAnimationFrame(passo); }
 const estado = () => {
   const sim = raiz.classList.contains('anima'); if (sim === ligado) return; ligado = sim;
-  if (sim) { CENAS.forEach(c => { c.p = null; }); testemunhos.limpa(); refaz = true; pedir(); }
+  if (sim) { CENAS.forEach(c => { c.p = null; if (c.perto) prender(c); }); testemunhos.limpa(); refaz = true; pedir(); }
   else { // versão parada: tira tudo o que o scroll pôs
-    for (const s of ['#final', '#anuncio', '#dia', '#clientes', '#testemunhos', '#equipa', '#metodo', '#setores']) { const q = $(s); [q, ...q.querySelectorAll('[style]')].forEach(e => e.removeAttribute('style')); }
+    CENAS.forEach(soltar);
+    for (const s of ['#final', '#anuncio', '#dia', '#clientes', '#testemunhos', '#equipa', '#metodo', '#setores']) { const q = $(s); const n = q.style.getPropertyValue('--n'); [q, ...q.querySelectorAll('[style]')].forEach(e => e.removeAttribute('style')); if (n) q.style.setProperty('--n', n); }
     $('#anuncio').removeAttribute('data-claro'); $('#dia').setAttribute('data-claro', ''); fecho.parar(); tapete(.5); const f = $('.escolhas'); if (!f.dataset.mao) f.dispatchEvent(new CustomEvent('ligar', { detail: 9 }));
   }
 };
